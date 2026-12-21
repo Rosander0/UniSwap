@@ -7,23 +7,19 @@
 ## 🌐 GitHub Pages Showcase
 
 The static documentation and technical showcase site is hosted on GitHub Pages:
-**`https://<username>.github.io/<repo-name>/`**
+**`https://rosander0.github.io/UniSwap/`**
 
-### GitHub Pages Setup Instructions
-To serve the static showcase from your repository:
-1. Navigate to your repository settings on GitHub: **Settings &rarr; Pages**.
-2. Under **Build and deployment &rarr; Source**, select **Deploy from a branch**.
-3. Under **Branch**, select `main` and set the folder to `/docs`.
-4. Click **Save**.
-5. GitHub Pages will serve `docs/index.html` as the landing page. (The `docs/.nojekyll` file ensures underscore-prefixed assets are not ignored by Jekyll).
+### Screenshots
 
-> **Note on Static Showcase & Screenshots:**
-> The `docs/` folder contains pure static HTML and CSS with embedded SVG architecture and state machine diagrams. To supplement the showcase with live screenshots of the running Django UI, capture the following views and place them into `docs/assets/`:
-> - `screenshot_listings.png` (Browse items grid with filter bar)
-> - `screenshot_detail.png` (Listing detail page with photo gallery)
-> - `screenshot_chat.png` (Peer-to-peer conversation interface)
-> - `screenshot_deals.png` (Transaction lifecycle dashboard)
-> - `screenshot_profile.png` (Seller profile with dynamic average star rating)
+![Signup](docs/assets/01_signup.png)
+![New listing](docs/assets/02_new_listing.png)
+![Browse listings](docs/assets/03_browse_listings.png)
+![Messaging (buyer)](docs/assets/04_messaging_buyer.png)
+![Messaging (seller)](docs/assets/05_messaging_seller.png)
+![Deal requested](docs/assets/06_deal_requested.png)
+![Deal agreed](docs/assets/07_deal_agreed.png)
+![Review submitted](docs/assets/08_review_submitted.png)
+![Seller profile rating](docs/assets/09_seller_profile_rating.png)
 
 ---
 
@@ -55,8 +51,8 @@ To serve the static showcase from your repository:
 
 ### 2. Clone Repository & Setup Virtual Environment
 ```bash
-git clone https://github.com/<username>/<repo-name>.git
-cd uniswap
+git clone https://github.com/Rosander0/UniSwap.git
+cd UniSwap
 
 # Create virtual environment
 python -m venv .venv
@@ -115,7 +111,7 @@ Visit `http://127.0.0.1:8000/` in your browser.
 
 ## 🧪 Running the Test Suite
 
-Run all 32 unit and cross-app integration tests:
+Run all 33 unit and cross-app integration tests:
 ```bash
 python manage.py test
 ```
