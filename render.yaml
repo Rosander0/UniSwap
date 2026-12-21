@@ -12,7 +12,7 @@ services:
         value: "False"
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
+      - key: SUPABASE_DATABASE_URL
         sync: false
       - key: GOOGLE_OAUTH_CLIENT_ID
         sync: false

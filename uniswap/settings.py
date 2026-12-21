@@ -86,11 +86,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'uniswap.wsgi.application'
 
-# Database configuration: SQLite default, PostgreSQL via DATABASE_URL
+# Database configuration: Supabase Postgres (SUPABASE_DATABASE_URL), DATABASE_URL, or SQLite default
 default_db_url = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+db_url = (os.getenv('SUPABASE_DATABASE_URL') or os.getenv('DATABASE_URL') or default_db_url).strip()
 DATABASES = {
-    'default': dj_database_url.config(
-        default=os.getenv('DATABASE_URL', default_db_url),
+    'default': dj_database_url.parse(
+        db_url,
         conn_max_age=600,
         conn_health_checks=True,
     )
