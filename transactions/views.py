@@ -1,13 +1,26 @@
+from urllib.parse import urlencode
 from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 
 from accounts.mixins import VerifiedRequiredMixin
 from listings.models import Listing
 from .models import Transaction
+
+
+def _require_complete_profile(request, next_url):
+    """Block transactions until user fills name, college, department, and year."""
+    if not request.user.is_profile_complete:
+        messages.warning(
+            request,
+            "Complete your profile (name, college, department, and year) before starting or completing a transaction.",
+        )
+        return redirect(f"{reverse('accounts:complete_profile')}?{urlencode({'next': next_url})}")
+    return None
 
 
 class TransactionListView(VerifiedRequiredMixin, View):
@@ -23,6 +36,9 @@ class TransactionListView(VerifiedRequiredMixin, View):
 class RequestDealView(VerifiedRequiredMixin, View):
     def post(self, request, listing_id):
         listing = get_object_or_404(Listing, pk=listing_id)
+        gate = _require_complete_profile(request, reverse("listings:detail", kwargs={"id": listing.id}))
+        if gate:
+            return gate
         if listing.seller_id == request.user.id:
             return HttpResponseBadRequest("You cannot purchase your own listing.")
 
@@ -55,6 +71,9 @@ class AgreeDealView(VerifiedRequiredMixin, View):
         # IDOR prevention: filter to current user as participant before get_object_or_404
         user_deals = Transaction.objects.filter(Q(buyer=request.user) | Q(seller=request.user))
         deal = get_object_or_404(user_deals, pk=id)
+        gate = _require_complete_profile(request, reverse("transactions:list"))
+        if gate:
+            return gate
 
         # State transition: Requested -> Agreed (seller only)
         if deal.status != "Requested":
@@ -80,6 +99,9 @@ class CompleteDealView(VerifiedRequiredMixin, View):
         # IDOR prevention: filter to current user as participant before get_object_or_404
         user_deals = Transaction.objects.filter(Q(buyer=request.user) | Q(seller=request.user))
         deal = get_object_or_404(user_deals, pk=id)
+        gate = _require_complete_profile(request, reverse("transactions:list"))
+        if gate:
+            return gate
 
         # State transition: Agreed -> Completed (buyer or seller)
         if deal.status != "Agreed":

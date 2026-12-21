@@ -79,6 +79,12 @@
             </header>
 
             <main class="workspace-body">
+                {% if not user.is_profile_complete and request.resolver_match.url_name != 'complete_profile' %}
+                    <div class="alert alert-warning" style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                        <span>Complete your campus profile (name, college, department, and year) to request or accept deals.</span>
+                        <a href="{% url 'accounts:complete_profile' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-sm">Complete profile</a>
+                    </div>
+                {% endif %}
                 {% if messages %}
                     <div class="messages-container">
                         {% for message in messages %}

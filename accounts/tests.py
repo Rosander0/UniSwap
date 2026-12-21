@@ -157,9 +157,10 @@ class GoogleOAuthTests(TestCase):
             reverse("accounts:google_callback"),
             {"code": "auth-code", "state": "valid-state"},
         )
-        self.assertRedirects(response, reverse("listings:list"))
+        self.assertRedirects(response, reverse("accounts:complete_profile"))
         user = User.objects.get(college_email="jane.doe@state.edu")
         self.assertTrue(user.is_email_verified)
+        self.assertFalse(user.is_profile_complete)
         self.assertEqual(user.campus, self.campus)
         self.assertFalse(user.has_usable_password())
         self.assertEqual(str(user.pk), self.client.session.get("_auth_user_id"))
@@ -207,3 +208,78 @@ class GoogleOAuthTests(TestCase):
         )
         self.assertRedirects(response, reverse("accounts:login"))
         self.assertFalse(User.objects.filter(college_email="outsider@gmail.com").exists())
+
+    def test_incomplete_profile_blocked_from_transactions_until_completed(self):
+        from decimal import Decimal
+        from listings.models import Category, Listing
+        from transactions.models import Transaction
+
+        seller = User.objects.create_user(
+            username="complete_seller",
+            password="Password123!",
+            college_email="cseller@state.edu",
+            is_email_verified=True,
+            is_profile_complete=True,
+            campus=self.campus,
+        )
+        incomplete_buyer = User.objects.create_user(
+            username="google_newbie",
+            password="Password123!",
+            college_email="newbie_g@state.edu",
+            is_email_verified=True,
+            is_profile_complete=False,
+            campus=self.campus,
+        )
+        cat, _ = Category.objects.get_or_create(slug="textbooks", defaults={"name": "Textbooks"})
+        listing = Listing.objects.create(
+            seller=seller,
+            campus=self.campus,
+            category=cat,
+            title="Calculus Textbook",
+            description="Clean copy",
+            price=Decimal("40.00"),
+            condition="Good",
+            status="Active",
+        )
+
+        # Blocked from requesting a deal before completing profile
+        self.client.login(username="google_newbie", password="Password123!")
+        req_url = reverse("transactions:request_deal", kwargs={"listing_id": listing.id})
+        res = self.client.post(req_url)
+        self.assertEqual(res.status_code, 302)
+        self.assertTrue(res["Location"].startswith(reverse("accounts:complete_profile")))
+        self.assertEqual(Transaction.objects.count(), 0)
+
+        # Blocked from completing an existing deal too
+        existing_deal = Transaction.objects.create(
+            listing=listing, buyer=incomplete_buyer, seller=seller, status="Agreed"
+        )
+        comp_res = self.client.post(reverse("transactions:complete", kwargs={"id": existing_deal.id}))
+        self.assertEqual(comp_res.status_code, 302)
+        self.assertTrue(comp_res["Location"].startswith(reverse("accounts:complete_profile")))
+        existing_deal.refresh_from_db()
+        self.assertEqual(existing_deal.status, "Agreed")
+
+        # Complete profile with custom college name
+        prof_res = self.client.post(
+            reverse("accounts:complete_profile"),
+            {
+                "username": "google_newbie",
+                "first_name": "Jane",
+                "last_name": "Doe",
+                "other_campus": "Northwestern Tech",
+                "department": "Computer Science",
+                "year": "Junior",
+            },
+        )
+        self.assertRedirects(prof_res, reverse("listings:list"))
+        incomplete_buyer.refresh_from_db()
+        self.assertTrue(incomplete_buyer.is_profile_complete)
+        self.assertEqual(incomplete_buyer.campus.name, "Northwestern Tech")
+        self.assertEqual(incomplete_buyer.get_full_name(), "Jane Doe")
+
+        # Now transaction completes cleanly
+        comp_ok = self.client.post(reverse("transactions:complete", kwargs={"id": existing_deal.id}))
+        self.assertRedirects(comp_ok, reverse("transactions:list"))
+        existing_deal.refresh_from_db()
+        self.assertEqual(existing_deal.status, "Completed")

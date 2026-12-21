@@ -81,10 +81,16 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                             Message seller
                         </a>
-                        <form method="post" action="{% url 'transactions:request_deal' listing.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-primary btn-block">Request deal</button>
-                        </form>
+                        {% if request.user.is_profile_complete %}
+                            <form method="post" action="{% url 'transactions:request_deal' listing.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-block">Request deal</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'accounts:complete_profile' %}?next={{ request.path|urlencode }}" class="btn btn-coral btn-block">
+                                Complete profile to buy
+                            </a>
+                        {% endif %}
                     </div>
                 {% else %}
                     <div class="alert alert-warning">

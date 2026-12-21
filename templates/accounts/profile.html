@@ -11,12 +11,24 @@
 <div class="profile-grid">
     <aside class="card">
         <div class="profile-avatar-lg">{{ profile_user.username|slice:":2"|upper }}</div>
-        <div style="font-size: 16px; font-weight: 600;">{{ profile_user.username }}</div>
+        {% if profile_user.get_full_name %}
+            <div style="font-size: 16px; font-weight: 600;">{{ profile_user.get_full_name }}</div>
+            <div class="mono" style="font-size: 12px; color: var(--ink-muted); margin-bottom: 6px;">@{{ profile_user.username }}</div>
+        {% else %}
+            <div style="font-size: 16px; font-weight: 600;">{{ profile_user.username }}</div>
+        {% endif %}
         <div style="font-size: 13px; color: var(--ink-muted); margin-bottom: 12px;">
             {{ profile_user.department|default:"Student" }}{% if profile_user.year %}, {{ profile_user.year }}{% endif %}
         </div>
         {% if profile_user.campus %}
             <span class="status-pill status-pill-teal">{{ profile_user.campus.name }}</span>
+        {% endif %}
+        {% if request.user.pk == profile_user.pk %}
+            <div style="margin-top: 14px;">
+                <a href="{% url 'accounts:complete_profile' %}" class="btn btn-secondary btn-sm btn-block">
+                    {% if profile_user.is_profile_complete %}Edit profile{% else %}Complete profile{% endif %}
+                </a>
+            </div>
         {% endif %}
 
         <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">

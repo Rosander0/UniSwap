@@ -17,7 +17,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DetailView, TemplateView
 
-from .forms import SignUpForm
+from .forms import CompleteProfileForm, SignUpForm
 from .mixins import VerifiedRequiredMixin
 from .models import Campus
 from .tokens import generate_verification_token, verify_token
@@ -244,14 +244,56 @@ class GoogleCallbackView(View):
                 last_name=(userinfo.get("family_name") or "")[:150],
                 campus=campus,
                 is_email_verified=True,
+                is_profile_complete=False,
             )
             user.set_unusable_password()
             user.save()
 
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        safe_next = (
+            next_url
+            if next_url
+            and url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            )
+            else ""
+        )
+        if not user.is_profile_complete:
+            messages.info(
+                request,
+                "Welcome! Please finish your campus profile (name, college, department, and year) before making transactions.",
+            )
+            complete_url = reverse("accounts:complete_profile")
+            if safe_next:
+                return redirect(f"{complete_url}?{urlencode({'next': safe_next})}")
+            return redirect(complete_url)
+
         messages.success(request, f"Signed in with Google as @{user.username}.")
-        if next_url and url_has_allowed_host_and_scheme(
-            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        ):
-            return redirect(next_url)
-        return redirect("listings:list")
+        return redirect(safe_next or "listings:list")
+
+
+class CompleteProfileView(VerifiedRequiredMixin, View):
+    def get(self, request):
+        form = CompleteProfileForm(instance=request.user)
+        return render(
+            request,
+            "accounts/complete_profile.html",
+            {"form": form, "next": request.GET.get("next", "")},
+        )
+
+    def post(self, request):
+        form = CompleteProfileForm(request.POST, instance=request.user)
+        next_url = request.POST.get("next", "") or request.GET.get("next", "")
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile saved. You can now request and complete deals.")
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+            return redirect("listings:list")
+        return render(
+            request,
+            "accounts/complete_profile.html",
+            {"form": form, "next": next_url},
+        )

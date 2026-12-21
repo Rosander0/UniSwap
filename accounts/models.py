@@ -49,6 +49,10 @@ class User(AbstractUser):
     )
     department = models.CharField(max_length=100, blank=True)
     year = models.CharField(max_length=20, blank=True)
+    is_profile_complete = models.BooleanField(
+        default=True,
+        help_text="Indicates whether the user has completed required profile details to transact",
+    )
 
     def __str__(self):
         return self.username or self.college_email

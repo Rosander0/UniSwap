@@ -1,3 +1,4 @@
+import re
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -54,6 +55,80 @@ class SignUpForm(forms.ModelForm):
         user.email = self.cleaned_data["college_email"]
         user.campus = self.campus
         user.is_email_verified = True
+        user.is_profile_complete = bool(user.department.strip() and user.year.strip())
+        if commit:
+            user.save()
+        return user
+
+
+class CompleteProfileForm(forms.ModelForm):
+    first_name = forms.CharField(
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(attrs={"placeholder": "First name"}),
+    )
+    last_name = forms.CharField(
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(attrs={"placeholder": "Last name"}),
+    )
+    campus = forms.ModelChoiceField(
+        queryset=Campus.objects.all(),
+        required=False,
+        empty_label="Select your college / university",
+    )
+    other_campus = forms.CharField(
+        max_length=150,
+        required=False,
+        label="Or enter your college name",
+        widget=forms.TextInput(attrs={"placeholder": "Only if your college isn't listed above"}),
+    )
+    department = forms.CharField(
+        max_length=100,
+        required=True,
+        widget=forms.TextInput(attrs={"placeholder": "e.g., Computer Science"}),
+    )
+    year = forms.CharField(
+        max_length=20,
+        required=True,
+        widget=forms.TextInput(attrs={"placeholder": "e.g., Sophomore, 2026"}),
+    )
+
+    class Meta:
+        model = User
+        fields = ["username", "first_name", "last_name", "campus", "department", "year"]
+        widgets = {
+            "username": forms.TextInput(attrs={"placeholder": "Choose a username"}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        campus = cleaned.get("campus")
+        other = (cleaned.get("other_campus") or "").strip()
+        if not campus and not other:
+            self.add_error("campus", "Select your college or enter your college name below.")
+        return cleaned
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        other = (self.cleaned_data.get("other_campus") or "").strip()
+        if other:
+            existing = Campus.objects.filter(name__iexact=other).first()
+            if existing:
+                user.campus = existing
+            else:
+                slug = re.sub(r"[^a-z0-9]+", "-", other.lower()).strip("-")[:60] or "college"
+                domain = f"{slug}.campus.local"
+                n = 1
+                while Campus.objects.filter(email_domain__iexact=domain).exists():
+                    domain = f"{slug}-{n}.campus.local"
+                    n += 1
+                user.campus = Campus.objects.create(name=other, email_domain=domain)
+        user.first_name = self.cleaned_data["first_name"].strip()
+        user.last_name = self.cleaned_data["last_name"].strip()
+        user.department = self.cleaned_data["department"].strip()
+        user.year = self.cleaned_data["year"].strip()
+        user.is_profile_complete = True
         if commit:
             user.save()
         return user

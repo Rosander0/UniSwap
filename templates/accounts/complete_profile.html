@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}{% if user.is_profile_complete %}Edit profile{% else %}Complete your profile{% endif %} — UniSwap{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1 class="page-title">{% if user.is_profile_complete %}Edit campus profile{% else %}Complete your campus profile{% endif %}</h1>
+    <span class="page-meta">{{ user.college_email }}</span>
+</div>
+
+<div class="form-wrap">
+    {% if not user.is_profile_complete %}
+        <div class="alert alert-warning" style="margin-bottom: 16px;">
+            Required before making transactions. Buyers and sellers see your real name, college, department, and year to keep campus exchanges safe.
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="form-errors">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.first_name.id_for_label }}">First name</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <ul class="form-errors">{% for error in form.first_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <ul class="form-errors">{% for error in form.last_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.campus.id_for_label }}">College / university</label>
+                {{ form.campus }}
+                {% if form.campus.errors %}
+                    <ul class="form-errors">{% for error in form.campus.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.other_campus.id_for_label }}">Or enter your college name</label>
+                {{ form.other_campus }}
+                <small class="form-text">Fill this only if your college is not in the dropdown above.</small>
+                {% if form.other_campus.errors %}
+                    <ul class="form-errors">{% for error in form.other_campus.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.department.id_for_label }}">Department / major</label>
+                    {{ form.department }}
+                    {% if form.department.errors %}
+                        <ul class="form-errors">{% for error in form.department.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.year.id_for_label }}">Class year</label>
+                    {{ form.year }}
+                    {% if form.year.errors %}
+                        <ul class="form-errors">{% for error in form.year.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button type="submit" class="btn btn-primary" style="flex: 2;">Save profile</button>
+                <a href="{% url 'listings:list' %}" class="btn btn-secondary" style="flex: 1;">{% if user.is_profile_complete %}Cancel{% else %}Browse first{% endif %}</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

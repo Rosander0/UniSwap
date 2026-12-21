@@ -13,5 +13,6 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("google/login/", views.GoogleLoginView.as_view(), name="google_login"),
     path("google/callback/", views.GoogleCallbackView.as_view(), name="google_callback"),
+    path("complete-profile/", views.CompleteProfileView.as_view(), name="complete_profile"),
 ]
 
