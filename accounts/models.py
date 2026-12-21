@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -16,6 +17,18 @@ class Campus(models.Model):
 
     def __str__(self):
         return f"{self.name} (@{self.email_domain})"
+
+    @classmethod
+    def resolve_for_email(cls, email):
+        domain = email.split("@")[-1].strip().lower()
+        campus = cls.objects.filter(email_domain__iexact=domain).first()
+        if campus or not getattr(settings, "ALLOW_ANY_EMAIL_DOMAIN", True):
+            return campus
+        domain_prefix = domain.split(".")[0]
+        campus_name = f"{domain_prefix.upper() if len(domain_prefix) <= 4 else domain_prefix.capitalize()} Campus"
+        if cls.objects.filter(name=campus_name).exists():
+            campus_name = f"{campus_name} ({domain})"
+        return cls.objects.create(name=campus_name, email_domain=domain)
 
 
 class User(AbstractUser):

@@ -4,55 +4,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}UniSwap - Campus Marketplace{% endblock %}</title>
+    <title>{% block title %}UniSwap — Campus Marketplace{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <header class="site-header">
-        <div class="nav-container">
+{% if user.is_authenticated and user.is_email_verified %}
+    <div class="shell">
+        <aside class="sidebar">
             <a href="{% url 'listings:list' %}" class="brand">
-                <span>🎓 UniSwap</span>
-                <span class="tag">Campus Only</span>
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">UniSwap</span>
+                    <span class="brand-campus">{{ user.campus.name|default:"Campus Marketplace" }}</span>
+                </span>
             </a>
-            <nav class="main-nav">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'listings:list' %}">Browse Items</a>
-                    <a href="{% url 'listings:create' %}">+ Post Listing</a>
-                    <a href="{% url 'messaging:inbox' %}">Messages</a>
-                    <a href="{% url 'transactions:list' %}">My Deals</a>
-                    <a href="{% url 'user_profile' user.pk %}">My Profile ({{ user.username }})</a>
-                    <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-secondary" style="border:none; cursor:pointer;">Log out</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}">Log in</a>
-                    <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-accent">Sign up</a>
-                {% endif %}
+
+            <nav class="nav-group" aria-label="Workspace navigation">
+                <div class="nav-label">Marketplace</div>
+                <a href="{% url 'listings:list' %}" class="nav-item {% if request.resolver_match.namespace == 'listings' and request.resolver_match.url_name != 'create' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                    <span>Browse items</span>
+                </a>
+                <a href="{% url 'listings:create' %}" class="nav-item {% if request.resolver_match.namespace == 'listings' and request.resolver_match.url_name == 'create' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                    <span>Post listing</span>
+                </a>
+                <a href="{% url 'messaging:inbox' %}" class="nav-item {% if request.resolver_match.namespace == 'messaging' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Messages</span>
+                </a>
+                <a href="{% url 'transactions:list' %}" class="nav-item {% if request.resolver_match.namespace == 'transactions' or request.resolver_match.namespace == 'reviews' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                    <span>My deals</span>
+                </a>
             </nav>
-        </div>
-    </header>
 
-    <main class="container">
-        {% if messages %}
-            <div class="messages-container">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags|default:'info' }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
+            <div class="sidebar-footer">
+                <a href="{% url 'user_profile' user.pk %}" class="user-row">
+                    <span class="avatar">{{ user.username|slice:":2"|upper }}</span>
+                    <span class="user-meta">
+                        <span class="user-name">{{ user.username }}</span>
+                        <span class="user-dept">{{ user.department|default:"Verified student" }}</span>
+                    </span>
+                </a>
+                <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm logout-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        Log out
+                    </button>
+                </form>
             </div>
-        {% endif %}
+        </aside>
 
-        {% block content %}{% endblock %}
-    </main>
+        <div class="main">
+            <header class="topbar">
+                <form method="get" action="{% url 'listings:list' %}" class="topbar-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" id="global-search" name="q" value="{{ selected_q|default:'' }}" placeholder="Search listings, authors, courses">
+                    <span class="kbd">/</span>
+                </form>
+                <div class="topbar-right">
+                    <a href="{% url 'listings:create' %}" class="btn btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                        Post listing
+                    </a>
+                </div>
+            </header>
 
-    <footer class="site-footer">
-        <p>&copy; {% now "Y" %} UniSwap &bull; Campus Marketplace for Textbooks, Calculators, Lab Coats &amp; Electronics &bull; Safe, Verified, Peer-to-Peer</p>
-    </footer>
+            <main class="workspace-body">
+                {% if messages %}
+                    <div class="messages-container">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+{% else %}
+    <div class="auth-shell">
+        <header class="auth-header">
+            <div class="auth-header-inner">
+                <a href="{% url 'accounts:login' %}" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-name">UniSwap</span>
+                        <span class="brand-campus">Campus marketplace</span>
+                    </span>
+                </a>
+                <nav class="auth-nav">
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="auth-nav-link">Log in</a>
+                        <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign up</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
 
-    {% block extra_js %}{% endblock %}
+        <main class="auth-main">
+            {% if messages %}
+                <div class="messages-container" style="max-width: 520px;">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% if user.is_authenticated and user.is_email_verified %}
+            </main>
+            <footer class="site-footer">
+                &copy; {% now "Y" %} UniSwap — Verified campus marketplace for textbooks, calculators, lab coats, and electronics
+            </footer>
+        </div>
+    </div>
+{% else %}
+        </main>
+        <footer class="site-footer">
+            &copy; {% now "Y" %} UniSwap — Verified campus marketplace for students
+        </footer>
+    </div>
+{% endif %}
+
+<script>
+document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        var el = document.getElementById('global-search');
+        if (el) { e.preventDefault(); el.focus(); }
+    }
+});
+</script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>
-

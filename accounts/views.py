@@ -1,3 +1,10 @@
+import json
+import re
+import secrets
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
@@ -6,11 +13,13 @@ from django.core.mail import send_mail
 from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DetailView, TemplateView
 
 from .forms import SignUpForm
 from .mixins import VerifiedRequiredMixin
+from .models import Campus
 from .tokens import generate_verification_token, verify_token
 
 User = get_user_model()
@@ -118,3 +127,131 @@ class ProfileDetailView(VerifiedRequiredMixin, DetailView):
             seller=profile_user, status="Active"
         ).order_by("-created_at")
         return context
+
+
+def _fetch_google_userinfo(code, redirect_uri):
+    """Exchange OAuth authorization code for Google userinfo dict."""
+    token_data = urlencode({
+        "code": code,
+        "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+        "client_secret": settings.GOOGLE_OAUTH_CLIENT_SECRET,
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code",
+    }).encode("utf-8")
+    token_req = Request(
+        "https://oauth2.googleapis.com/token",
+        data=token_data,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    with urlopen(token_req, timeout=10) as resp:
+        access_token = json.loads(resp.read().decode("utf-8")).get("access_token")
+    if not access_token:
+        raise ValueError("Missing access_token in Google response")
+
+    info_req = Request(
+        "https://openidconnect.googleapis.com/v1/userinfo",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    with urlopen(info_req, timeout=10) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _unique_username_for_email(email):
+    base = re.sub(r"[^a-zA-Z0-9_]", "_", email.split("@")[0]).strip("_")[:120] or "student"
+    candidate = base
+    n = 1
+    while User.objects.filter(username__iexact=candidate).exists():
+        candidate = f"{base}_{n}"
+        n += 1
+    return candidate
+
+
+class GoogleLoginView(View):
+    def get(self, request):
+        if not settings.GOOGLE_OAUTH_CLIENT_ID or not settings.GOOGLE_OAUTH_CLIENT_SECRET:
+            messages.warning(
+                request,
+                "Google login is not configured yet. Set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in your environment.",
+            )
+            return redirect("accounts:login")
+
+        state = secrets.token_urlsafe(32)
+        request.session["google_oauth_state"] = state
+        next_url = request.GET.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            request.session["google_oauth_next"] = next_url
+
+        redirect_uri = request.build_absolute_uri(reverse("accounts:google_callback"))
+        params = urlencode({
+            "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state,
+            "prompt": "select_account",
+        })
+        return redirect(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+class GoogleCallbackView(View):
+    def get(self, request):
+        expected_state = request.session.pop("google_oauth_state", "")
+        next_url = request.session.pop("google_oauth_next", "")
+        state = request.GET.get("state", "")
+        code = request.GET.get("code", "")
+
+        if request.GET.get("error") or not code or not expected_state or not secrets.compare_digest(expected_state, state):
+            messages.error(request, "Google sign-in was cancelled or could not be verified. Please try again.")
+            return redirect("accounts:login")
+
+        redirect_uri = request.build_absolute_uri(reverse("accounts:google_callback"))
+        try:
+            userinfo = _fetch_google_userinfo(code, redirect_uri)
+        except (URLError, ValueError, OSError):
+            messages.error(request, "Could not complete Google sign-in. Please try again.")
+            return redirect("accounts:login")
+
+        email = (userinfo.get("email") or "").strip().lower()
+        if not email or "@" not in email or not userinfo.get("email_verified"):
+            messages.error(request, "Your Google account must have a verified email address.")
+            return redirect("accounts:login")
+
+        campus = Campus.resolve_for_email(email)
+        if not campus:
+            domain = email.split("@")[-1]
+            messages.error(request, f"The email domain '@{domain}' is not registered with any supported campus.")
+            return redirect("accounts:login")
+
+        user = User.objects.filter(college_email__iexact=email).first() or User.objects.filter(email__iexact=email).first()
+        if user:
+            updates = []
+            if not user.is_email_verified:
+                user.is_email_verified = True
+                updates.append("is_email_verified")
+            if not user.campus_id:
+                user.campus = campus
+                updates.append("campus")
+            if updates:
+                user.save(update_fields=updates)
+        else:
+            user = User(
+                username=_unique_username_for_email(email),
+                college_email=email,
+                email=email,
+                first_name=(userinfo.get("given_name") or "")[:150],
+                last_name=(userinfo.get("family_name") or "")[:150],
+                campus=campus,
+                is_email_verified=True,
+            )
+            user.set_unusable_password()
+            user.save()
+
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(request, f"Signed in with Google as @{user.username}.")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            return redirect(next_url)
+        return redirect("listings:list")

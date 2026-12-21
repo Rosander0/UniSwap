@@ -11,5 +11,7 @@ urlpatterns = [
     path("resend-verification/", views.ResendVerificationView.as_view(), name="resend_verification"),
     path("login/", LoginView.as_view(template_name="accounts/login.html"), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path("google/login/", views.GoogleLoginView.as_view(), name="google_login"),
+    path("google/callback/", views.GoogleCallbackView.as_view(), name="google_callback"),
 ]
 

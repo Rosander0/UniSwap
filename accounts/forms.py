@@ -26,20 +26,11 @@ class SignUpForm(forms.ModelForm):
         if "@" not in email:
             raise ValidationError("Enter a valid email address.")
         domain = email.split("@")[-1]
-
-        campus = Campus.objects.filter(email_domain__iexact=domain).first()
+        campus = Campus.resolve_for_email(email)
         if not campus:
-            if getattr(settings, "ALLOW_ANY_EMAIL_DOMAIN", True):
-                # Automatically register new campus domain so any email type is accepted
-                domain_prefix = domain.split(".")[0]
-                campus_name = f"{domain_prefix.upper() if len(domain_prefix) <= 4 else domain_prefix.capitalize()} Campus"
-                if Campus.objects.filter(name=campus_name).exists():
-                    campus_name = f"{campus_name} ({domain})"
-                campus = Campus.objects.create(name=campus_name, email_domain=domain)
-            else:
-                raise ValidationError(
-                    f"The email domain '@{domain}' is not registered with any supported campus."
-                )
+            raise ValidationError(
+                f"The email domain '@{domain}' is not registered with any supported campus."
+            )
 
         if User.objects.filter(college_email__iexact=email).exists():
             raise ValidationError("An account with this college email already exists.")

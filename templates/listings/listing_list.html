@@ -1,92 +1,208 @@
 {% extends "base.html" %}
 
-{% block title %}Campus Marketplace - UniSwap{% endblock %}
+{% block title %}Campus listings — UniSwap{% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-        <h1 style="font-size: 1.8rem; font-weight: 700;">Campus Marketplace</h1>
-        <p style="color: var(--text-muted); font-size: 0.95rem;">
-            Showing verified student listings for <strong>{{ user.campus.name|default:"All Campuses" }}</strong>
-        </p>
-    </div>
-    <a href="{% url 'listings:create' %}" class="btn btn-primary">+ Post a Listing</a>
+<div class="page-head">
+    <h1 class="page-title">Campus listings</h1>
+    <span class="page-meta">{{ listings|length }} listing{{ listings|length|pluralize }} — {{ user.campus.name|default:"All campuses" }}</span>
 </div>
 
-<!-- Search & Filter Bar -->
-<form method="get" class="filter-bar">
-    <div>
-        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Search</label>
-        <input type="text" name="q" value="{{ selected_q }}" placeholder="Search title, author, course...">
+<form method="get" class="filter-strip" id="filter-form">
+    <input type="hidden" name="q" value="{{ selected_q }}">
+    <div class="chip-group" role="group" aria-label="Filter by category">
+        <a href="?{% if selected_q %}q={{ selected_q|urlencode }}&{% endif %}{% if selected_condition %}condition={{ selected_condition|urlencode }}&{% endif %}{% if selected_min %}min={{ selected_min|urlencode }}&{% endif %}{% if selected_max %}max={{ selected_max|urlencode }}{% endif %}" class="chip {% if not selected_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+            <a href="?category={{ cat.slug|urlencode }}{% if selected_q %}&q={{ selected_q|urlencode }}{% endif %}{% if selected_condition %}&condition={{ selected_condition|urlencode }}{% endif %}{% if selected_min %}&min={{ selected_min|urlencode }}{% endif %}{% if selected_max %}&max={{ selected_max|urlencode }}{% endif %}" class="chip {% if selected_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+        {% if selected_category %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
     </div>
-    <div>
-        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Category</label>
-        <select name="category">
-            <option value="">All Categories</option>
-            {% for cat in categories %}
-                <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div>
-        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Condition</label>
-        <select name="condition">
-            <option value="">Any Condition</option>
+
+    <div class="filter-controls">
+        <select name="condition" class="filter-select" aria-label="Condition">
+            <option value="">Any condition</option>
             {% for cond in conditions %}
                 <option value="{{ cond }}" {% if selected_condition == cond %}selected{% endif %}>{{ cond }}</option>
             {% endfor %}
         </select>
-    </div>
-    <div>
-        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Min $</label>
-        <input type="number" step="0.01" name="min" value="{{ selected_min }}" placeholder="0.00">
-    </div>
-    <div>
-        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Max $</label>
-        <input type="number" step="0.01" name="max" value="{{ selected_max }}" placeholder="500.00">
-    </div>
-    <div style="display: flex; gap: 0.5rem;">
-        <button type="submit" class="btn btn-primary" style="height: 38px;">Filter</button>
+        <input type="number" step="0.01" min="0" name="min" value="{{ selected_min }}" placeholder="Min $" class="filter-input filter-input-num" aria-label="Minimum price">
+        <input type="number" step="0.01" min="0" name="max" value="{{ selected_max }}" placeholder="Max $" class="filter-input filter-input-num" aria-label="Maximum price">
+        <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
         {% if selected_q or selected_category or selected_condition or selected_min or selected_max %}
-            <a href="{% url 'listings:list' %}" class="btn btn-secondary" style="height: 38px;">Reset</a>
+            <a href="{% url 'listings:list' %}" class="btn btn-secondary btn-sm">Reset</a>
         {% endif %}
     </div>
 </form>
 
-<!-- Listings Grid -->
 {% if listings %}
-    <div class="grid-listings">
-        {% for listing in listings %}
-            <div class="listing-card">
-                <a href="{% url 'listings:detail' listing.id %}" class="listing-img-box">
-                    {% if listing.images.first %}
-                        <img src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}">
-                    {% else %}
-                        <span style="color: var(--text-muted); font-size: 0.9rem;">No Image Uploaded</span>
-                    {% endif %}
-                </a>
-                <div class="listing-card-body">
-                    <span class="badge badge-active" style="align-self: flex-start; margin-bottom: 0.4rem;">
-                        {{ listing.category.name }}
-                    </span>
-                    <h3 class="listing-card-title">
-                        <a href="{% url 'listings:detail' listing.id %}">{{ listing.title }}</a>
-                    </h3>
-                    <div class="listing-card-price">${{ listing.price }}</div>
-                    <div class="listing-meta">
-                        <span>{{ listing.condition }}</span>
-                        <span><a href="{% url 'user_profile' listing.seller_id %}">@{{ listing.seller.username }}</a></span>
-                    </div>
-                </div>
+<div class="browse-grid">
+    <div class="table-card">
+        <table class="listing-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Condition</th>
+                    <th>Posted</th>
+                    <th class="num">Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in listings %}
+                <tr class="listing-row {% if forloop.first %}selected{% endif %}"
+                    data-id="{{ listing.id }}"
+                    data-title="{{ listing.title }}"
+                    data-category="{{ listing.category.name }}"
+                    data-slug="{{ listing.category.slug }}"
+                    data-condition="{{ listing.condition }}"
+                    data-price="{{ listing.price }}"
+                    data-seller="@{{ listing.seller.username }}"
+                    data-seller-url="{% url 'user_profile' listing.seller_id %}"
+                    data-posted="{{ listing.created_at|date:'M d, Y' }}"
+                    data-status="{{ listing.status }}"
+                    data-desc="{{ listing.description }}"
+                    data-detail-url="{% url 'listings:detail' listing.id %}"
+                    data-msg-url="{% url 'messaging:start_conversation' listing.id %}"
+                    data-is-owner="{% if listing.seller_id == request.user.id %}1{% else %}0{% endif %}"
+                    data-edit-url="{% url 'listings:edit' listing.id %}"
+                    data-img="{% if listing.images.first %}{{ listing.images.first.image.url }}{% endif %}">
+                    <td>
+                        <div class="item-cell">
+                            <div class="graph-thumb">
+                                {% if listing.images.first %}
+                                    <img src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}" loading="lazy">
+                                {% elif listing.category.slug == 'textbooks' %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                                {% elif listing.category.slug == 'calculators' %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="12" y2="12"/><line x1="12" x2="12" y1="12" y2="12"/><line x1="16" x2="16" y1="12" y2="12"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="12" x2="12" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/></svg>
+                                {% elif listing.category.slug == 'lab-coats' %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+                                {% elif listing.category.slug == 'electronics' %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+                                {% else %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                                {% endif %}
+                            </div>
+                            <div style="min-width: 0;">
+                                <div class="item-title">
+                                    <a href="{% url 'listings:detail' listing.id %}">{{ listing.title }}</a>
+                                </div>
+                                <div class="item-sub">{{ listing.category.name }}, <a href="{% url 'user_profile' listing.seller_id %}">@{{ listing.seller.username }}</a></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="cond-text">{{ listing.condition }}</span></td>
+                    <td><span class="mono-date">{{ listing.created_at|date:"M d" }}</span></td>
+                    <td class="num"><span class="mono-price">${{ listing.price }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% with first=listings.0 %}
+    <aside class="preview-drawer" id="preview-drawer" aria-label="Selected item details">
+        <div class="graph-hero" id="pv-media">
+            {% if first.images.first %}
+                <img src="{{ first.images.first.image.url }}" alt="{{ first.title }}">
+            {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span class="graph-hero-label">{{ first.category.name }} / no photo attached</span>
+            {% endif %}
+        </div>
+
+        <div class="drawer-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="drawer-id" id="pv-id">LST-{{ first.id }}</span>
+                <span class="status-pill" id="pv-status">{{ first.status }}</span>
             </div>
-        {% endfor %}
-    </div>
+            <h2 class="drawer-title" id="pv-title">{{ first.title }}</h2>
+            <div class="drawer-price" id="pv-price">${{ first.price }}</div>
+        </div>
+
+        <div class="spec-list">
+            <div><div class="spec-key">Category</div><div class="spec-val" id="pv-cat">{{ first.category.name }}</div></div>
+            <div><div class="spec-key">Condition</div><div class="spec-val" id="pv-cond">{{ first.condition }}</div></div>
+            <div><div class="spec-key">Seller</div><div class="spec-val"><a href="{% url 'user_profile' first.seller_id %}" id="pv-seller">@{{ first.seller.username }}</a></div></div>
+            <div><div class="spec-key">Posted</div><div class="spec-val" id="pv-posted">{{ first.created_at|date:"M d, Y" }}</div></div>
+        </div>
+
+        <p class="drawer-desc" id="pv-desc">{{ first.description }}</p>
+
+        <div class="drawer-actions" id="pv-actions">
+            <a href="{% url 'listings:detail' first.id %}" class="btn btn-primary" id="pv-open">Open listing</a>
+            {% if first.seller_id == request.user.id %}
+                <a href="{% url 'listings:edit' first.id %}" class="btn btn-secondary" id="pv-secondary">Edit listing</a>
+            {% else %}
+                <a href="{% url 'messaging:start_conversation' first.id %}" class="btn btn-secondary" id="pv-secondary">Message seller</a>
+            {% endif %}
+        </div>
+    </aside>
+    {% endwith %}
+</div>
 {% else %}
-    <div class="card" style="text-align: center; padding: 3rem 1.5rem;">
-        <h3>No matching listings found</h3>
-        <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem;">Try adjusting your filters or be the first to sell this item on your campus!</p>
-        <a href="{% url 'listings:create' %}" class="btn btn-primary">+ Post a Listing</a>
-    </div>
+<div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <h3>No matching listings</h3>
+    <p>Try widening your filters or post the first listing for your campus.</p>
+    <a href="{% url 'listings:create' %}" class="btn btn-primary">Post listing</a>
+</div>
 {% endif %}
 {% endblock %}
 
+{% block extra_js %}
+<script>
+(function () {
+    var rows = document.querySelectorAll('.listing-row');
+    if (!rows.length) return;
+    var icons = {
+        'textbooks': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+        'calculators': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="12" y2="12"/><line x1="12" x2="12" y1="12" y2="12"/><line x1="16" x2="16" y1="12" y2="12"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="12" x2="12" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/></svg>',
+        'lab-coats': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>',
+        'electronics': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>'
+    };
+    var fallbackIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>';
+
+    rows.forEach(function (row) {
+        row.addEventListener('click', function (e) {
+            if (e.target.closest('a')) return;
+            rows.forEach(function (r) { r.classList.remove('selected'); });
+            row.classList.add('selected');
+            var d = row.dataset;
+            var media = document.getElementById('pv-media');
+            if (d.img) {
+                media.innerHTML = '';
+                var im = document.createElement('img');
+                im.src = d.img;
+                im.alt = d.title;
+                media.appendChild(im);
+            } else {
+                media.innerHTML = (icons[d.slug] || fallbackIcon) + '<span class="graph-hero-label"></span>';
+                media.querySelector('.graph-hero-label').textContent = d.category + ' / no photo attached';
+            }
+            document.getElementById('pv-id').textContent = 'LST-' + d.id;
+            document.getElementById('pv-status').textContent = d.status;
+            document.getElementById('pv-title').textContent = d.title;
+            document.getElementById('pv-price').textContent = '$' + d.price;
+            document.getElementById('pv-cat').textContent = d.category;
+            document.getElementById('pv-cond').textContent = d.condition;
+            var seller = document.getElementById('pv-seller');
+            seller.textContent = d.seller;
+            seller.href = d.sellerUrl;
+            document.getElementById('pv-posted').textContent = d.posted;
+            document.getElementById('pv-desc').textContent = d.desc;
+            document.getElementById('pv-open').href = d.detailUrl;
+            var sec = document.getElementById('pv-secondary');
+            if (d.isOwner === '1') {
+                sec.textContent = 'Edit listing';
+                sec.href = d.editUrl;
+            } else {
+                sec.textContent = 'Message seller';
+                sec.href = d.msgUrl;
+            }
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,93 +1,92 @@
 {% extends "base.html" %}
 
-{% block title %}Sign Up - UniSwap{% endblock %}
+{% block title %}Sign up — UniSwap{% endblock %}
 
 {% block content %}
-<div style="max-width: 520px; margin: 0 auto;">
-    <div class="card">
-        <div class="card-header">
-            <h2>Join UniSwap</h2>
-        </div>
-        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.95rem;">
-            Sign up to buy, sell, and exchange textbooks, calculators, lab coats, and electronics with fellow students.
-        </p>
+<div class="auth-card auth-card-wide">
+    <div class="card-header">
+        <h2>Create campus account</h2>
+    </div>
+    <p style="color: var(--ink-muted); margin-bottom: 18px; font-size: 13px;">
+        Buy, sell, and exchange textbooks, calculators, lab coats, and electronics with verified students on your campus.
+    </p>
 
-        <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-                <div class="alert alert-error">
-                    {{ form.non_field_errors }}
-                </div>
+    <a href="{% url 'accounts:google_login' %}" class="btn btn-google btn-block">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+        </svg>
+        Continue with Google
+    </a>
+
+    <div class="auth-divider">or create with email</div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <ul class="form-errors">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>
             {% endif %}
+        </div>
 
-            <div class="form-group">
-                <label for="{{ form.username.id_for_label }}">Username</label>
-                {{ form.username }}
-                {% if form.username.errors %}
-                    <ul class="form-errors">
-                        {% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}
-                    </ul>
-                {% endif %}
-            </div>
+        <div class="form-group">
+            <label for="{{ form.college_email.id_for_label }}">College email</label>
+            {{ form.college_email }}
+            <small class="form-text">Use your campus domain (for example, @state.edu).</small>
+            {% if form.college_email.errors %}
+                <ul class="form-errors">{% for error in form.college_email.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
 
+        <div class="form-row">
             <div class="form-group">
-                <label for="{{ form.college_email.id_for_label }}">College Email</label>
-                {{ form.college_email }}
-                <small class="form-text">Must match your campus domain (@campus.edu, @university.edu, etc.)</small>
-                {% if form.college_email.errors %}
-                    <ul class="form-errors">
-                        {% for error in form.college_email.errors %}<li>{{ error }}</li>{% endfor %}
-                    </ul>
-                {% endif %}
-            </div>
-
-            <div class="form-group">
-                <label for="{{ form.department.id_for_label }}">Department / Major</label>
+                <label for="{{ form.department.id_for_label }}">Department / major</label>
                 {{ form.department }}
                 {% if form.department.errors %}
-                    <ul class="form-errors">
-                        {% for error in form.department.errors %}<li>{{ error }}</li>{% endfor %}
-                    </ul>
+                    <ul class="form-errors">{% for error in form.department.errors %}<li>{{ error }}</li>{% endfor %}</ul>
                 {% endif %}
             </div>
 
             <div class="form-group">
-                <label for="{{ form.year.id_for_label }}">Class Year</label>
+                <label for="{{ form.year.id_for_label }}">Class year</label>
                 {{ form.year }}
                 {% if form.year.errors %}
-                    <ul class="form-errors">
-                        {% for error in form.year.errors %}<li>{{ error }}</li>{% endfor %}
-                    </ul>
+                    <ul class="form-errors">{% for error in form.year.errors %}<li>{{ error }}</li>{% endfor %}</ul>
                 {% endif %}
             </div>
+        </div>
 
+        <div class="form-row">
             <div class="form-group">
                 <label for="{{ form.password.id_for_label }}">Password</label>
                 {{ form.password }}
                 {% if form.password.errors %}
-                    <ul class="form-errors">
-                        {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
-                    </ul>
+                    <ul class="form-errors">{% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}</ul>
                 {% endif %}
             </div>
 
             <div class="form-group">
-                <label for="{{ form.password_confirm.id_for_label }}">Confirm Password</label>
+                <label for="{{ form.password_confirm.id_for_label }}">Confirm password</label>
                 {{ form.password_confirm }}
                 {% if form.password_confirm.errors %}
-                    <ul class="form-errors">
-                        {% for error in form.password_confirm.errors %}<li>{{ error }}</li>{% endfor %}
-                    </ul>
+                    <ul class="form-errors">{% for error in form.password_confirm.errors %}<li>{{ error }}</li>{% endfor %}</ul>
                 {% endif %}
             </div>
+        </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
-        </form>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
 
-        <p style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--text-muted);">
-            Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a>
-        </p>
-    </div>
+    <p style="margin-top: 20px; text-align: center; font-size: 13px; color: var(--ink-muted);">
+        Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
+    </p>
 </div>
 {% endblock %}
-

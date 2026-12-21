@@ -1,60 +1,90 @@
 {% extends "base.html" %}
 
-{% block title %}Chat with @{{ other_party.username }} - UniSwap{% endblock %}
+{% block title %}Chat with @{{ other_party.username }} — UniSwap{% endblock %}
 
 {% block content %}
-<div style="max-width: 760px; margin: 0 auto;">
-    <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
-        <a href="{% url 'messaging:inbox' %}" style="color: var(--text-muted);">&larr; Back to Messages</a>
-        <a href="{% url 'listings:detail' conversation.listing.id %}" class="btn btn-sm btn-secondary">
-            View Listing: {{ conversation.listing.title|truncatechars:30 }} (${{ conversation.listing.price }})
-        </a>
+<div class="page-head">
+    <h1 class="page-title">Messages</h1>
+    <a href="{% url 'listings:detail' conversation.listing.id %}" class="btn btn-secondary btn-sm">
+        Open listing — ${{ conversation.listing.price }}
+    </a>
+</div>
+
+<div class="messages-split">
+    <div class="thread-list">
+        <div class="thread-list-head">Conversations</div>
+        {% for conv in conversations %}
+            <a href="{% url 'messaging:detail' conv.id %}" class="thread-item {% if conv.id == conversation.id %}active{% endif %}">
+                <div class="thread-top">
+                    <span class="thread-peer">
+                        {% if request.user == conv.buyer %}
+                            @{{ conv.seller.username }}
+                        {% else %}
+                            @{{ conv.buyer.username }}
+                        {% endif %}
+                    </span>
+                    <span class="thread-time">{{ conv.messages.last.created_at|default:conv.created_at|date:"M d, H:i" }}</span>
+                </div>
+                <div class="thread-subject">{{ conv.listing.title|truncatechars:42 }}</div>
+                <div class="thread-snippet">
+                    {% if conv.messages.last %}
+                        {{ conv.messages.last.sender.username }}: {{ conv.messages.last.body|truncatechars:64 }}
+                    {% else %}
+                        No messages yet
+                    {% endif %}
+                </div>
+            </a>
+        {% endfor %}
     </div>
 
-    <div class="card" style="padding: 0; overflow: hidden;">
-        <!-- Header -->
-        <div style="padding: 1rem 1.25rem; background: var(--primary-light); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+    <div class="chat-pane">
+        <div class="chat-header">
             <div>
-                <strong style="color: var(--primary); font-size: 1.1rem;">@{{ other_party.username }}</strong>
-                <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 0.5rem;">
-                    ({{ other_party.department|default:"Campus Student" }})
-                </span>
+                <div class="thread-peer">
+                    <a href="{% url 'user_profile' other_party.id %}" style="color: var(--ink-primary);">@{{ other_party.username }}</a>
+                    <span style="font-size: 12px; font-weight: 400; color: var(--ink-muted); margin-left: 6px;">{{ other_party.department|default:"Campus student" }}</span>
+                </div>
+                <div class="thread-subject">{{ conversation.listing.title }}</div>
             </div>
-            <a href="{% url 'user_profile' other_party.id %}" style="font-size: 0.85rem;">View Profile</a>
-        </div>
-
-        <!-- Chat History -->
-        <div class="chat-container" style="border: none; height: 420px;">
-            <div class="chat-messages" id="chat-box">
-                {% if chat_messages %}
-                    {% for msg in chat_messages %}
-                        <div class="chat-bubble {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
-                            {{ msg.body }}
-                            <span class="chat-timestamp">{{ msg.created_at|date:"M d, H:i" }}</span>
-                        </div>
-                    {% endfor %}
+            <div style="display: flex; align-items: center; gap: 10px;">
+                {% if conversation.listing.status == 'Sold' %}
+                    <span class="stamp">Sold</span>
+                {% elif conversation.listing.status == 'Reserved' %}
+                    <span class="stamp">Reserved</span>
                 {% else %}
-                    <p style="text-align: center; color: var(--text-muted); margin: auto;">
-                        No messages yet. Send a message to coordinate pickup or negotiate!
-                    </p>
+                    <span class="status-pill">{{ conversation.listing.status }}</span>
                 {% endif %}
+                <a href="{% url 'user_profile' other_party.id %}" class="btn btn-secondary btn-sm">Profile</a>
             </div>
-
-            <!-- Reply Form -->
-            <form method="post" class="chat-form">
-                {% csrf_token %}
-                <input type="text" name="body" required placeholder="Type a message (e.g., 'Can we meet at the campus library?')..." autocomplete="off" style="flex: 1;">
-                <button type="submit" class="btn btn-primary">Send</button>
-            </form>
         </div>
+
+        <div class="chat-messages" id="chat-box">
+            {% if chat_messages %}
+                {% for msg in chat_messages %}
+                    <div class="chat-bubble {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+                        {{ msg.body }}
+                        <span class="chat-timestamp">{{ msg.created_at|date:"M d, H:i" }}</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--ink-muted); margin: auto; font-size: 13px;">
+                    No messages yet. Send a message to arrange campus pickup.
+                </p>
+            {% endif %}
+        </div>
+
+        <form method="post" class="chat-form">
+            {% csrf_token %}
+            <input type="text" name="body" required placeholder="Write a message to @{{ other_party.username }}" autocomplete="off">
+            <button type="submit" class="btn btn-primary">Send</button>
+        </form>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    const box = document.getElementById('chat-box');
+    var box = document.getElementById('chat-box');
     if (box) { box.scrollTop = box.scrollHeight; }
 </script>
 {% endblock %}
-

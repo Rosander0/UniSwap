@@ -38,9 +38,11 @@ class StartConversationView(VerifiedRequiredMixin, View):
 class ConversationDetailView(VerifiedRequiredMixin, View):
     def get(self, request, conv_id):
         # IDOR prevention: filter to current user as participant before get_object_or_404
-        user_conversations = Conversation.objects.filter(
-            Q(buyer=request.user) | Q(seller=request.user)
-        ).select_related("listing", "buyer", "seller")
+        user_conversations = (
+            Conversation.objects.filter(Q(buyer=request.user) | Q(seller=request.user))
+            .select_related("listing", "buyer", "seller")
+            .prefetch_related("messages")
+        )
         conversation = get_object_or_404(user_conversations, pk=conv_id)
 
         chat_messages = conversation.messages.select_related("sender").all()
@@ -51,6 +53,7 @@ class ConversationDetailView(VerifiedRequiredMixin, View):
             request,
             "messaging/conversation.html",
             {
+                "conversations": user_conversations,
                 "conversation": conversation,
                 "chat_messages": chat_messages,
                 "other_party": other_party,

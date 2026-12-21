@@ -1,105 +1,98 @@
 {% extends "base.html" %}
 
-{% block title %}{{ listing.title }} - UniSwap{% endblock %}
+{% block title %}{{ listing.title }} — UniSwap{% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 1rem;">
-    <a href="{% url 'listings:list' %}" style="color: var(--text-muted);">&larr; Back to all listings</a>
-</div>
+<a href="{% url 'listings:list' %}" class="back-link">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    Back to listings
+</a>
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
-    <!-- Listing Images -->
-    <div>
-        <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
-            {% if listing.images.all %}
-                <div style="width: 100%; height: 380px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: var(--radius); overflow: hidden;">
-                    <img id="main-image" src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
-                </div>
-                {% if listing.images.count > 1 %}
-                    <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; overflow-x: auto;">
-                        {% for img in listing.images.all %}
-                            <img src="{{ img.image.url }}" alt="Thumbnail" onclick="document.getElementById('main-image').src = this.src" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; cursor: pointer; border: 1px solid var(--border);">
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            {% else %}
-                <div style="width: 100%; height: 320px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: var(--radius); color: var(--text-muted);">
-                    No image provided for this item
+<div class="detail-grid">
+    <div class="card">
+        {% if listing.images.all %}
+            <div class="graph-hero graph-hero-lg">
+                <img id="main-image" src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}">
+            </div>
+            {% if listing.images.count > 1 %}
+                <div class="thumb-strip">
+                    {% for img in listing.images.all %}
+                        <img src="{{ img.image.url }}" alt="Listing thumbnail" onclick="document.getElementById('main-image').src = this.src">
+                    {% endfor %}
                 </div>
             {% endif %}
-        </div>
+        {% else %}
+            <div class="graph-hero graph-hero-lg">
+                {% if listing.category.slug == 'textbooks' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                {% elif listing.category.slug == 'calculators' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="12" y2="12"/><line x1="12" x2="12" y1="12" y2="12"/><line x1="16" x2="16" y1="12" y2="12"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="12" x2="12" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/></svg>
+                {% elif listing.category.slug == 'lab-coats' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+                {% elif listing.category.slug == 'electronics' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+                {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                {% endif %}
+                <span class="graph-hero-label">{{ listing.category.name }} / no photo provided</span>
+            </div>
+        {% endif %}
     </div>
 
-    <!-- Listing Details & Actions -->
-    <div>
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                <span class="badge badge-campus">{{ listing.campus.name }}</span>
-                {% if listing.status == 'Active' %}
-                    <span class="badge badge-active">Active</span>
-                {% elif listing.status == 'Reserved' %}
-                    <span class="badge badge-reserved">Reserved</span>
-                {% elif listing.status == 'Sold' %}
-                    <span class="badge badge-sold">Sold</span>
-                {% else %}
-                    <span class="badge badge-removed">Removed</span>
-                {% endif %}
-            </div>
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span class="mono" style="font-size: 12px; color: var(--ink-muted);">LST-{{ listing.id }} / {{ listing.campus.name }}</span>
+            {% if listing.status == 'Sold' %}
+                <span class="stamp">Sold</span>
+            {% elif listing.status == 'Reserved' %}
+                <span class="stamp">Reserved</span>
+            {% elif listing.status == 'Active' %}
+                <span class="status-pill status-pill-teal">Active</span>
+            {% else %}
+                <span class="status-pill status-pill-danger">{{ listing.status }}</span>
+            {% endif %}
+        </div>
 
-            <h1 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1.25;">
-                {{ listing.title }}
-            </h1>
+        <h1 class="page-title">{{ listing.title }}</h1>
+        <div class="detail-price">${{ listing.price }}</div>
 
-            <div style="font-size: 2rem; font-weight: 800; color: var(--primary); margin-bottom: 1.25rem;">
-                ${{ listing.price }}
-            </div>
+        <div class="spec-list">
+            <div><div class="spec-key">Category</div><div class="spec-val">{{ listing.category.name }}</div></div>
+            <div><div class="spec-key">Condition</div><div class="spec-val">{{ listing.condition }}</div></div>
+            <div><div class="spec-key">Posted</div><div class="spec-val mono">{{ listing.created_at|date:"M d, Y" }}</div></div>
+            <div><div class="spec-key">Seller</div><div class="spec-val"><a href="{% url 'user_profile' listing.seller.id %}">@{{ listing.seller.username }}</a></div></div>
+        </div>
 
-            <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1.5rem;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.95rem;">
-                    <div><strong style="color: var(--text-muted);">Category:</strong> {{ listing.category.name }}</div>
-                    <div><strong style="color: var(--text-muted);">Condition:</strong> {{ listing.condition }}</div>
-                    <div><strong style="color: var(--text-muted);">Posted:</strong> {{ listing.created_at|date:"M d, Y" }}</div>
-                    <div>
-                        <strong style="color: var(--text-muted);">Seller:</strong>
-                        <a href="{% url 'user_profile' listing.seller.id %}">@{{ listing.seller.username }}</a>
-                    </div>
+        <div style="margin: 16px 0 20px;">
+            <div class="spec-key" style="margin-bottom: 6px;">Description</div>
+            <p class="drawer-desc">{{ listing.description }}</p>
+        </div>
+
+        <div style="padding-top: 16px; border-top: 1px solid var(--border);">
+            {% if is_owner %}
+                <div style="display: flex; gap: 10px;">
+                    <a href="{% url 'listings:edit' listing.id %}" class="btn btn-secondary" style="flex: 1;">Edit listing</a>
+                    <a href="{% url 'listings:delete' listing.id %}" class="btn btn-danger-ghost" style="flex: 1;">Remove listing</a>
                 </div>
-            </div>
-
-            <div style="margin-bottom: 1.5rem;">
-                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Description</h3>
-                <p style="white-space: pre-line; color: #334155; line-height: 1.6;">{{ listing.description }}</p>
-            </div>
-
-            <!-- Actions -->
-            <div style="padding-top: 1rem; border-top: 1px solid var(--border);">
-                {% if is_owner %}
-                    <div style="display: flex; gap: 0.75rem;">
-                        <a href="{% url 'listings:edit' listing.id %}" class="btn btn-secondary" style="flex: 1;">Edit Listing</a>
-                        <a href="{% url 'listings:delete' listing.id %}" class="btn btn-danger" style="flex: 1;">Delete Listing</a>
+            {% else %}
+                {% if listing.status == 'Active' %}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <a href="{% url 'messaging:start_conversation' listing.id %}" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            Message seller
+                        </a>
+                        <form method="post" action="{% url 'transactions:request_deal' listing.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-block">Request deal</button>
+                        </form>
                     </div>
                 {% else %}
-                    {% if listing.status == 'Active' %}
-                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                            <a href="{% url 'messaging:start_conversation' listing.id %}" class="btn btn-primary" style="width: 100%;">
-                                💬 Message Seller (@{{ listing.seller.username }})
-                            </a>
-                            <form method="post" action="{% url 'transactions:request_deal' listing.id %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-accent" style="width: 100%;">
-                                    🤝 Request Deal / Purchase
-                                </button>
-                            </form>
-                        </div>
-                    {% else %}
-                        <div class="alert alert-warning" style="margin: 0;">
-                            This listing is currently {{ listing.status|lower }} and unavailable for purchase.
-                        </div>
-                    {% endif %}
+                    <div class="alert alert-warning">
+                        This listing is currently {{ listing.status|lower }} and unavailable for purchase.
+                    </div>
                 {% endif %}
-            </div>
+            {% endif %}
         </div>
     </div>
 </div>
 {% endblock %}
-

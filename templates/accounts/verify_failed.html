@@ -1,17 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Verification Failed - UniSwap{% endblock %}
+{% block title %}Verification failed — UniSwap{% endblock %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 3rem auto; text-align: center;">
-    <div class="card">
-        <div style="font-size: 3rem; margin-bottom: 1rem;">❌</div>
-        <h2>Verification Link Invalid</h2>
-        <p style="color: var(--text-muted); margin: 1rem 0 1.5rem;">
-            This email verification link is either invalid, tampered with, or expired.
-        </p>
-        <a href="{% url 'accounts:login' %}" class="btn btn-primary">Return to Login</a>
+<div class="auth-card">
+    <div class="card-header">
+        <h2>Verification link invalid</h2>
     </div>
+    <p style="color: var(--ink-secondary); margin-bottom: 20px;">
+        This email verification link is invalid, tampered with, or expired. Sign in to request a fresh link.
+    </p>
+    <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-block">Return to login</a>
 </div>
 {% endblock %}
-

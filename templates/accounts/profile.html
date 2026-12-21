@@ -1,100 +1,105 @@
 {% extends "base.html" %}
 
-{% block title %}{{ profile_user.username }}'s Campus Profile - UniSwap{% endblock %}
+{% block title %}@{{ profile_user.username }} — UniSwap{% endblock %}
 
 {% block content %}
-<div style="display: grid; grid-template-columns: 320px 1fr; gap: 2rem;">
-    <!-- Profile Sidebar -->
-    <aside>
-        <div class="card" style="text-align: center;">
-            <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
-                {{ profile_user.username|slice:":1"|upper }}
-            </div>
-            <h3>{{ profile_user.username }}</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
-                {{ profile_user.department|default:"Student" }} {% if profile_user.year %}&bull; {{ profile_user.year }}{% endif %}
-            </p>
-            {% if profile_user.campus %}
-                <span class="badge badge-campus">{{ profile_user.campus.name }}</span>
-            {% endif %}
+<div class="page-head">
+    <h1 class="page-title">@{{ profile_user.username }}</h1>
+    <span class="page-meta">{{ profile_user.campus.name|default:"Campus student" }}</span>
+</div>
 
-            <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
-                <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">
-                    {% if avg_rating %}
-                        ⭐ {{ avg_rating|floatformat:1 }} <span style="font-size: 1rem; color: var(--text-muted); font-weight: 400;">/ 5.0</span>
-                    {% else %}
-                        <span style="font-size: 1rem; color: var(--text-muted);">No reviews yet</span>
-                    {% endif %}
-                </div>
-                <small style="color: var(--text-muted);">Based on {{ total_reviews }} transaction review{{ total_reviews|pluralize }}</small>
+<div class="profile-grid">
+    <aside class="card">
+        <div class="profile-avatar-lg">{{ profile_user.username|slice:":2"|upper }}</div>
+        <div style="font-size: 16px; font-weight: 600;">{{ profile_user.username }}</div>
+        <div style="font-size: 13px; color: var(--ink-muted); margin-bottom: 12px;">
+            {{ profile_user.department|default:"Student" }}{% if profile_user.year %}, {{ profile_user.year }}{% endif %}
+        </div>
+        {% if profile_user.campus %}
+            <span class="status-pill status-pill-teal">{{ profile_user.campus.name }}</span>
+        {% endif %}
+
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <div class="spec-key">Average rating</div>
+            {% if avg_rating %}
+                <div class="rating-figure">{{ avg_rating|floatformat:1 }} <span style="font-size: 14px; color: var(--ink-muted); font-weight: 400;">/ 5.0</span></div>
+            {% else %}
+                <div style="font-size: 14px; color: var(--ink-muted); margin-top: 4px;">No reviews yet</div>
+            {% endif %}
+            <div class="mono" style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">
+                {{ total_reviews }} verified review{{ total_reviews|pluralize }}
             </div>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <section>
-        <!-- Active Listings -->
-        <div class="card" style="margin-bottom: 2rem;">
-            <div class="card-header">
-                <h3>Active Listings by {{ profile_user.username }} ({{ active_listings.count }})</h3>
+    <section style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+        <div class="table-card">
+            <div style="padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline;">
+                <h2 style="font-size: 15px; font-weight: 600;">Active listings</h2>
+                <span class="mono" style="font-size: 12px; color: var(--ink-muted);">{{ active_listings.count }}</span>
             </div>
             {% if active_listings %}
-                <div class="grid-listings">
-                    {% for listing in active_listings %}
-                        <div class="listing-card">
-                            <div class="listing-img-box">
-                                {% if listing.images.first %}
-                                    <img src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}">
-                                {% else %}
-                                    <span style="color: var(--text-muted); font-size: 0.9rem;">No image</span>
-                                {% endif %}
-                            </div>
-                            <div class="listing-card-body">
-                                <span class="badge badge-active" style="align-self: flex-start; margin-bottom: 0.5rem;">{{ listing.category.name }}</span>
-                                <h4 class="listing-card-title">
-                                    <a href="{% url 'listings:detail' listing.pk %}">{{ listing.title }}</a>
-                                </h4>
-                                <div class="listing-card-price">${{ listing.price }}</div>
-                                <div class="listing-meta">
-                                    <span>{{ listing.condition }}</span>
-                                    <span>{{ listing.created_at|date:"M d" }}</span>
+                <table class="listing-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Condition</th>
+                            <th>Posted</th>
+                            <th class="num">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for listing in active_listings %}
+                        <tr class="listing-row" onclick="window.location='{% url 'listings:detail' listing.pk %}'">
+                            <td>
+                                <div class="item-cell">
+                                    <div class="graph-thumb">
+                                        {% if listing.images.first %}
+                                            <img src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}" loading="lazy">
+                                        {% else %}
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                                        {% endif %}
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div class="item-title"><a href="{% url 'listings:detail' listing.pk %}">{{ listing.title }}</a></div>
+                                        <div class="item-sub">{{ listing.category.name }}</div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
+                            </td>
+                            <td><span class="cond-text">{{ listing.condition }}</span></td>
+                            <td><span class="mono-date">{{ listing.created_at|date:"M d" }}</span></td>
+                            <td class="num"><span class="mono-price">${{ listing.price }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             {% else %}
-                <p style="color: var(--text-muted);">No active listings right now.</p>
+                <div style="padding: 24px 16px; color: var(--ink-muted); font-size: 13px;">No active listings right now.</div>
             {% endif %}
         </div>
 
-        <!-- Verified Reviews -->
         <div class="card">
             <div class="card-header">
-                <h3>Verified Transaction Reviews ({{ total_reviews }})</h3>
+                <h2>Verified transaction reviews</h2>
+                <span class="mono" style="font-size: 12px; color: var(--ink-muted);">{{ total_reviews }}</span>
             </div>
             {% if recent_reviews %}
-                <div style="display: flex; flex-direction: column; gap: 1rem;">
-                    {% for rev in recent_reviews %}
-                        <div style="border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
-                                <strong>{{ rev.reviewer.username }}</strong>
-                                <span class="badge badge-rating">⭐ {{ rev.rating }}/5</span>
-                            </div>
-                            <p style="font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.25rem;">
-                                "{{ rev.comment }}"
-                            </p>
-                            <small style="color: var(--text-muted);">
-                                For deal on <em>{{ rev.transaction.listing.title }}</em> &bull; {{ rev.created_at|date:"M d, Y" }}
-                            </small>
+                {% for rev in recent_reviews %}
+                    <div class="review-item">
+                        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+                            <strong>@{{ rev.reviewer.username }}</strong>
+                            <span class="status-pill status-pill-teal">{{ rev.rating }}/5</span>
                         </div>
-                    {% endfor %}
-                </div>
+                        <p style="font-size: 14px; color: var(--ink-secondary); margin-bottom: 4px;">{{ rev.comment }}</p>
+                        <div class="mono" style="font-size: 12px; color: var(--ink-muted);">
+                            {{ rev.transaction.listing.title }} / {{ rev.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                {% endfor %}
             {% else %}
-                <p style="color: var(--text-muted);">No reviews received yet.</p>
+                <p style="color: var(--ink-muted); font-size: 13px;">No reviews received yet.</p>
             {% endif %}
         </div>
     </section>
 </div>
 {% endblock %}
-
