@@ -120,9 +120,22 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Supabase Storage for persistent media uploads in production (falls back to local disk when unset)
+SUPABASE_URL = os.getenv('SUPABASE_URL', '').strip()
+SUPABASE_SECRET_KEY = (
+    os.getenv('SUPABASE_SECRET_KEY', '').strip()
+    or os.getenv('SUPABASE_SERVICE_ROLE_KEY', '').strip()
+)
+SUPABASE_STORAGE_BUCKET = os.getenv('SUPABASE_STORAGE_BUCKET', 'listing-images').strip()
+
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND': (
+            'uniswap.storage.SupabaseStorage'
+            if SUPABASE_URL and SUPABASE_SECRET_KEY
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
