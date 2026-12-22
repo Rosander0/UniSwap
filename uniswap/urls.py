@@ -18,6 +18,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home_view, name="home"),
     path("how-it-works/", lambda request: render(request, "home.html"), name="how_it_works"),
+    path("privacy/", lambda request: render(request, "privacy.html"), name="privacy"),
     path("accounts/", include("accounts.urls", namespace="accounts")),
     path("listings/", include("listings.urls", namespace="listings")),
     path("messages/", include("messaging.urls", namespace="messaging")),

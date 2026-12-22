@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — UniSwap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="home-header">
+        <div class="home-nav-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">UniSwap</span>
+                </span>
+            </a>
+            <nav class="auth-nav">
+                <a href="{% url 'home' %}" class="auth-nav-link">Home</a>
+                {% if user.is_authenticated and user.is_email_verified %}
+                    <a href="{% url 'listings:list' %}" class="btn btn-primary btn-sm">Open marketplace</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="auth-nav-link">Log in</a>
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="home-container" style="padding-top: 40px; padding-bottom: 64px; max-width: 780px;">
+        <div class="page-head">
+            <h1 class="page-title">Privacy policy</h1>
+            <span class="page-meta">Last updated: December 2026</span>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 20px;">
+            <div>
+                <h2 class="home-card-title">What UniSwap collects</h2>
+                <p class="home-card-text">
+                    When you sign up with email or Google OAuth, UniSwap stores your email address, name, username, college or university, department, and class year. If you post listings, send messages, or complete deals, UniSwap stores those listings, messages, deal states, and verified transaction reviews.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="home-card-title">How we use Google Sign-In data</h2>
+                <p class="home-card-text">
+                    UniSwap requests only basic Google profile information (<code>openid</code>, <code>email</code>, and <code>profile</code>) to verify your identity and pre-fill your account. We do not access your Gmail, Drive, Calendar, or contacts, and we never sell or share your data with advertisers or third parties.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="home-card-title">Who can see your information</h2>
+                <p class="home-card-text">
+                    Listings are scoped to your selected campus. Direct messages, deal details, and review forms are restricted strictly to the buyer and seller involved in that transaction.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="home-card-title">Data retention and deletion</h2>
+                <p class="home-card-text">
+                    You can edit your profile details or remove your listings at any time from your account. To request full account deletion, contact the site administrator at <strong>vrajpdev01@gmail.com</strong> or <strong>astereen.0107@gmail.com</strong>.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        &copy; {% now "Y" %} UniSwap — Verified campus marketplace for students
+    </footer>
+</body>
+</html>

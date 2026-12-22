@@ -303,3 +303,7 @@ class GoogleOAuthTests(TestCase):
         tour_res = self.client.get(reverse("how_it_works"))
         self.assertEqual(tour_res.status_code, 200)
         self.assertTemplateUsed(tour_res, "home.html")
+
+        priv_res = self.client.get(reverse("privacy"))
+        self.assertEqual(priv_res.status_code, 200)
+        self.assertTemplateUsed(priv_res, "privacy.html")
