@@ -2,14 +2,22 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import include, path
 
 from accounts.views import ProfileDetailView
 
+
+def home_view(request):
+    if request.user.is_authenticated and request.user.is_email_verified:
+        return redirect("listings:list")
+    return render(request, "home.html")
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", lambda request: redirect("listings:list"), name="home"),
+    path("", home_view, name="home"),
+    path("how-it-works/", lambda request: render(request, "home.html"), name="how_it_works"),
     path("accounts/", include("accounts.urls", namespace="accounts")),
     path("listings/", include("listings.urls", namespace="listings")),
     path("messages/", include("messaging.urls", namespace="messaging")),

@@ -283,3 +283,23 @@ class GoogleOAuthTests(TestCase):
         self.assertRedirects(comp_ok, reverse("transactions:list"))
         existing_deal.refresh_from_db()
         self.assertEqual(existing_deal.status, "Completed")
+
+    def test_home_renders_for_anonymous_and_redirects_verified_users(self):
+        anon_res = self.client.get(reverse("home"))
+        self.assertEqual(anon_res.status_code, 200)
+        self.assertTemplateUsed(anon_res, "home.html")
+
+        verified = User.objects.create_user(
+            username="home_tester",
+            password="Password123!",
+            college_email="hometester@state.edu",
+            is_email_verified=True,
+            campus=self.campus,
+        )
+        self.client.login(username="home_tester", password="Password123!")
+        auth_res = self.client.get(reverse("home"))
+        self.assertRedirects(auth_res, reverse("listings:list"))
+
+        tour_res = self.client.get(reverse("how_it_works"))
+        self.assertEqual(tour_res.status_code, 200)
+        self.assertTemplateUsed(tour_res, "home.html")

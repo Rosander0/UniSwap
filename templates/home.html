@@ -1,0 +1,294 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniSwap — Verified Campus Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="home-header">
+        <div class="home-nav-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">UniSwap</span>
+                </span>
+            </a>
+            <nav class="auth-nav" aria-label="Primary navigation">
+                <a href="#how-it-works" class="auth-nav-link home-nav-hide-sm">How it works</a>
+                <a href="#safety" class="auth-nav-link home-nav-hide-sm">Safety</a>
+                {% if user.is_authenticated and user.is_email_verified %}
+                    <a href="{% url 'listings:list' %}" class="btn btn-primary btn-sm">Open marketplace</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="auth-nav-link">Log in</a>
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="home-container">
+        <!-- Split Hero with Interactive Workbench -->
+        <section class="home-hero">
+            <div>
+                <h1 class="home-hero-title">Buy and sell textbooks and gear across your campus</h1>
+                <p class="home-hero-sub">A verified peer-to-peer marketplace for university students. Agree on a meetup, exchange in person, and build campus reputation.</p>
+                <div class="home-hero-actions">
+                    {% if user.is_authenticated and user.is_email_verified %}
+                        <a href="{% url 'listings:list' %}" class="btn btn-primary">Open marketplace</a>
+                    {% else %}
+                        <a href="{% url 'accounts:signup' %}" class="btn btn-primary">Create campus account</a>
+                        <a href="{% url 'accounts:google_login' %}" class="btn btn-google" style="height: 36px;">
+                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4-3.1z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+                            </svg>
+                            Continue with Google
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="home-hero-note">Try the live deal sandbox — no login needed</div>
+            </div>
+
+            <!-- Interactive Mini Workbench -->
+            <div class="workbench" aria-label="Interactive UniSwap deal demo">
+                <div class="wb-head">
+                    <span class="wb-title">Interactive demo / State University</span>
+                    <div class="role-toggle" role="tablist" aria-label="Switch perspective">
+                        <button type="button" class="role-btn active" id="role-buyer" role="tab" aria-selected="true">Buyer view</button>
+                        <button type="button" class="role-btn" id="role-seller" role="tab" aria-selected="false">Seller view</button>
+                    </div>
+                </div>
+
+                <div class="wb-items" id="wbItems">
+                    <!-- Static fallback visible with scripting off -->
+                    <div class="wb-row active">
+                        <span class="wb-thumb">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                        </span>
+                        <div>
+                            <div class="wb-item-name">Introduction to Algorithms (CLRS) 4th Edition</div>
+                            <div class="wb-item-meta">Textbooks, New — Active</div>
+                        </div>
+                        <span class="wb-price">$65.00</span>
+                    </div>
+                </div>
+                <div class="wb-stage" id="wbStage">
+                    <div class="wb-hint">Enable JavaScript to click through the interactive Buyer and Seller deal flow.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="home-section" id="how-it-works">
+            <div class="page-head">
+                <h2 class="page-title">How UniSwap works</h2>
+                <span class="page-meta">Three steps from listing to handoff</span>
+            </div>
+            <div class="home-steps-grid">
+                <div class="card">
+                    <div class="home-step-num">01 / Verify</div>
+                    <h3 class="home-card-title">Sign in and complete your campus profile</h3>
+                    <p class="home-card-text">Use Google or your college email. Add your real name, university, department, and class year so buyers and sellers know who they are meeting.</p>
+                </div>
+                <div class="card">
+                    <div class="home-step-num">02 / Coordinate</div>
+                    <h3 class="home-card-title">Message privately and agree on a deal</h3>
+                    <p class="home-card-text">Chat one-to-one about item condition and campus pickup spot. Once the seller clicks Agree, the listing is reserved so nobody else claims it.</p>
+                </div>
+                <div class="card">
+                    <div class="home-step-num">03 / Handoff</div>
+                    <h3 class="home-card-title">Meet on campus, complete, and review</h3>
+                    <p class="home-card-text">Inspect the item in person, mark the deal Completed to mark it Sold, and unlock a verified review tied to that real transaction.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Built for Campus Trust -->
+        <section class="home-section" id="safety">
+            <div class="page-head">
+                <h2 class="page-title">Built for campus trust</h2>
+                <span class="page-meta">Enforced on the server, not just in the UI</span>
+            </div>
+            <div class="home-safety-grid">
+                <div class="card home-safety-card">
+                    <div class="home-safety-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="home-card-title">Profile required before transacting</h3>
+                        <p class="home-card-text">Incomplete accounts can browse, but the server blocks deal requests, agreements, and completions until name, college, department, and year are saved.</p>
+                    </div>
+                </div>
+                <div class="card home-safety-card">
+                    <div class="home-safety-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="home-card-title">Private participant-only chats</h3>
+                        <p class="home-card-text">Every conversation, deal, and review route filters strictly by buyer and seller. Non-participants receive HTTP 404.</p>
+                    </div>
+                </div>
+                <div class="card home-safety-card">
+                    <div class="home-safety-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="home-card-title">Enforced deal state machine</h3>
+                        <p class="home-card-text">Only sellers can move a deal from Requested to Agreed, and completing a deal automatically marks the listing as Sold.</p>
+                    </div>
+                </div>
+                <div class="card home-safety-card">
+                    <div class="home-safety-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="home-card-title">Tamper-proof ratings</h3>
+                        <p class="home-card-text">One review per completed transaction. Seller averages are computed live from real campus handoffs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="home-section" style="padding-bottom: 56px;">
+            <div class="home-cta-band">
+                <div>
+                    <h2 class="page-title" style="margin-bottom: 4px;">Ready to trade on your campus?</h2>
+                    <p class="home-card-text">Sign up with Google or your college email in under a minute.</p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    {% if user.is_authenticated and user.is_email_verified %}
+                        <a href="{% url 'listings:list' %}" class="btn btn-primary">Go to listings</a>
+                    {% else %}
+                        <a href="{% url 'accounts:signup' %}" class="btn btn-primary">Sign up free</a>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-secondary">Log in</a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        &copy; {% now "Y" %} UniSwap — Verified campus marketplace for textbooks, calculators, lab coats, and electronics
+    </footer>
+
+    <script>
+    (function () {
+        var ICONS = {
+            book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+            calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="12" y2="12"/><line x1="12" x2="12" y1="12" y2="12"/><line x1="16" x2="16" y1="12" y2="12"/></svg>',
+            lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>'
+        };
+        var items = [
+            { id: 0, title: "Introduction to Algorithms (CLRS) 4th Edition", cat: "Textbooks", cond: "New", price: 65, icon: ICONS.book, stage: "Active" },
+            { id: 1, title: "TI-84 Plus CE Graphing Calculator", cat: "Calculators", cond: "Like New", price: 75, icon: ICONS.calc, stage: "Requested" },
+            { id: 2, title: "100% Cotton Chemistry Lab Coat (Size M)", cat: "Lab Coats", cond: "Like New", price: 18, icon: ICONS.lab, stage: "Agreed" }
+        ];
+        var selected = 0;
+        var role = "buyer";
+
+        function render() {
+            var rb = document.getElementById("role-buyer");
+            var rs = document.getElementById("role-seller");
+            rb.classList.toggle("active", role === "buyer");
+            rb.setAttribute("aria-selected", role === "buyer" ? "true" : "false");
+            rs.classList.toggle("active", role === "seller");
+            rs.setAttribute("aria-selected", role === "seller" ? "true" : "false");
+
+            document.getElementById("wbItems").innerHTML = items.map(function (it) {
+                return '<button type="button" class="wb-row ' + (it.id === selected ? "active" : "") + '" data-id="' + it.id + '">' +
+                    '<span class="wb-thumb">' + it.icon + '</span>' +
+                    '<span style="min-width:0">' +
+                        '<div class="wb-item-name">' + it.title + '</div>' +
+                        '<div class="wb-item-meta">' + it.cat + ', ' + it.cond + ' — ' + it.stage + '</div>' +
+                    '</span>' +
+                    '<span class="wb-price">$' + it.price.toFixed(2) + '</span>' +
+                '</button>';
+            }).join("");
+
+            document.querySelectorAll(".wb-row[data-id]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    selected = Number(btn.dataset.id);
+                    render();
+                });
+            });
+
+            var it = items[selected];
+            var idx = ["Active", "Requested", "Agreed", "Completed"].indexOf(it.stage);
+            var badge = it.stage === "Agreed"
+                ? '<span class="stamp">Agreed</span>'
+                : it.stage === "Completed"
+                    ? '<span class="stamp">Sold</span>'
+                    : '<span class="status-pill">' + it.stage + '</span>';
+
+            var hint = "";
+            var primaryBtn = "";
+            if (it.stage === "Active") {
+                if (role === "buyer") {
+                    hint = "As a verified buyer, click Request deal to reserve this item with @alice_senior.";
+                    primaryBtn = '<button type="button" class="btn btn-primary btn-sm" id="actBtn">Request deal ($' + it.price + ')</button>';
+                } else {
+                    hint = "Switch to Buyer view to send a deal request on this listing.";
+                    primaryBtn = '<button type="button" class="btn btn-secondary btn-sm" id="flipRole">Switch to Buyer view</button>';
+                }
+            } else if (it.stage === "Requested") {
+                if (role === "seller") {
+                    hint = "Only the seller can accept a request. Click Agree to reserve the listing.";
+                    primaryBtn = '<button type="button" class="btn btn-coral btn-sm" id="actBtn">Agree to deal</button>';
+                } else {
+                    hint = "Waiting for the seller to accept. Switch to Seller view to approve this deal yourself.";
+                    primaryBtn = '<button type="button" class="btn btn-coral btn-sm" id="flipRole">Switch to Seller view</button>';
+                }
+            } else if (it.stage === "Agreed") {
+                hint = "Meet on campus and inspect the item. Either buyer or seller can mark the handoff Completed.";
+                primaryBtn = '<button type="button" class="btn btn-primary btn-sm" id="actBtn">Mark completed</button>';
+            } else {
+                hint = "Deal completed! The listing is now marked Sold and verified reviews are unlocked for both students.";
+                primaryBtn = '<button type="button" class="btn btn-secondary btn-sm" id="resetItem">Reset item demo</button>';
+            }
+
+            document.getElementById("wbStage").innerHTML =
+                '<div class="wb-stage-top"><div class="wb-stage-name">' + it.title + '</div>' + badge + '</div>' +
+                '<div class="stepper" aria-label="Deal stages">' +
+                    '<div class="step ' + (idx >= 1 ? "done" : "") + '"><div class="step-node"></div><span class="step-text">Requested</span></div>' +
+                    '<div class="step-line ' + (idx >= 2 ? "done" : "") + '"></div>' +
+                    '<div class="step ' + (idx >= 3 ? "done" : idx === 2 ? "current" : "") + '"><div class="step-node"></div><span class="step-text">Agreed</span></div>' +
+                    '<div class="step-line ' + (idx >= 3 ? "done" : "") + '"></div>' +
+                    '<div class="step ' + (idx >= 3 ? "done" : "") + '"><div class="step-node"></div><span class="step-text">Completed</span></div>' +
+                '</div>' +
+                '<div class="wb-hint">' + hint + '</div>' +
+                '<div class="wb-footer">' +
+                    '<span class="mono" style="font-size:12px;color:var(--ink-muted)">Viewing as ' + (role === "buyer" ? "@bob_sophomore" : "@alice_senior") + '</span>' +
+                    primaryBtn +
+                '</div>';
+
+            var act = document.getElementById("actBtn");
+            if (act) act.addEventListener("click", function () {
+                if (it.stage === "Active") { it.stage = "Requested"; role = "seller"; }
+                else if (it.stage === "Requested") it.stage = "Agreed";
+                else if (it.stage === "Agreed") it.stage = "Completed";
+                render();
+            });
+            var flip = document.getElementById("flipRole");
+            if (flip) flip.addEventListener("click", function () { role = role === "buyer" ? "seller" : "buyer"; render(); });
+            var rst = document.getElementById("resetItem");
+            if (rst) rst.addEventListener("click", function () { it.stage = "Active"; role = "buyer"; render(); });
+        }
+
+        document.getElementById("role-buyer").addEventListener("click", function () { role = "buyer"; render(); });
+        document.getElementById("role-seller").addEventListener("click", function () { role = "seller"; render(); });
+        render();
+    })();
+    </script>
+</body>
+</html>
