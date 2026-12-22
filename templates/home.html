@@ -144,7 +144,7 @@
                     </div>
                     <div>
                         <h3 class="home-card-title">Enforced deal state machine</h3>
-                        <p class="home-card-text">Only sellers can move a deal from Requested to Agreed, and completing a deal automatically marks the listing as Sold.</p>
+                        <p class="home-card-text">Only sellers can move a deal from Requested to Agreed, and both buyer and seller must confirm handoff before a listing is marked Sold.</p>
                     </div>
                 </div>
                 <div class="card home-safety-card">
@@ -190,9 +190,9 @@
             lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>'
         };
         var items = [
-            { id: 0, title: "Introduction to Algorithms (CLRS) 4th Edition", cat: "Textbooks", cond: "New", price: 65, icon: ICONS.book, stage: "Active" },
-            { id: 1, title: "TI-84 Plus CE Graphing Calculator", cat: "Calculators", cond: "Like New", price: 75, icon: ICONS.calc, stage: "Requested" },
-            { id: 2, title: "100% Cotton Chemistry Lab Coat (Size M)", cat: "Lab Coats", cond: "Like New", price: 18, icon: ICONS.lab, stage: "Agreed" }
+            { id: 0, title: "Introduction to Algorithms (CLRS) 4th Edition", cat: "Textbooks", cond: "New", price: 65, icon: ICONS.book, stage: "Active", buyerOk: false, sellerOk: false },
+            { id: 1, title: "TI-84 Plus CE Graphing Calculator", cat: "Calculators", cond: "Like New", price: 75, icon: ICONS.calc, stage: "Requested", buyerOk: false, sellerOk: false },
+            { id: 2, title: "100% Cotton Chemistry Lab Coat (Size M)", cat: "Lab Coats", cond: "Like New", price: 18, icon: ICONS.lab, stage: "Agreed", buyerOk: false, sellerOk: false }
         ];
         var selected = 0;
         var role = "buyer";
@@ -238,7 +238,7 @@
                     hint = "As a verified buyer, click Request deal to reserve this item with @alice_senior.";
                     primaryBtn = '<button type="button" class="btn btn-primary btn-sm" id="actBtn">Request deal ($' + it.price + ')</button>';
                 } else {
-                    hint = "Switch to Buyer view to send a deal request on this listing.";
+                    hint = "Sellers wait for a buyer to request a deal. Switch to Buyer view to try requesting this listing.";
                     primaryBtn = '<button type="button" class="btn btn-secondary btn-sm" id="flipRole">Switch to Buyer view</button>';
                 }
             } else if (it.stage === "Requested") {
@@ -246,14 +246,26 @@
                     hint = "Only the seller can accept a request. Click Agree to reserve the listing.";
                     primaryBtn = '<button type="button" class="btn btn-coral btn-sm" id="actBtn">Agree to deal</button>';
                 } else {
-                    hint = "Waiting for the seller to accept. Switch to Seller view to approve this deal yourself.";
+                    hint = "Waiting for @alice_senior to accept. Switch to Seller view to approve this deal.";
                     primaryBtn = '<button type="button" class="btn btn-coral btn-sm" id="flipRole">Switch to Seller view</button>';
                 }
             } else if (it.stage === "Agreed") {
-                hint = "Meet on campus and inspect the item. Either buyer or seller can mark the handoff Completed.";
-                primaryBtn = '<button type="button" class="btn btn-primary btn-sm" id="actBtn">Mark completed</button>';
+                var iConfirmed = (role === "buyer" && it.buyerOk) || (role === "seller" && it.sellerOk);
+                var otherConfirmed = (role === "buyer" && it.sellerOk) || (role === "seller" && it.buyerOk);
+                if (iConfirmed) {
+                    var otherLabel = role === "buyer" ? "Seller" : "Buyer";
+                    hint = "You confirmed handoff. Both parties must confirm — switch to " + otherLabel + " view to finish.";
+                    primaryBtn = '<button type="button" class="btn btn-secondary btn-sm" id="flipRole">Switch to ' + otherLabel + ' view</button>';
+                } else if (otherConfirmed) {
+                    var who = role === "buyer" ? "Seller" : "Buyer";
+                    hint = who + " already confirmed handoff. Click Confirm & complete to finalize and mark Sold.";
+                    primaryBtn = '<button type="button" class="btn btn-primary btn-sm" id="actBtn">Confirm &amp; complete</button>';
+                } else {
+                    hint = "Meet on campus and inspect the item. Both buyer and seller must confirm handoff before it marks Sold.";
+                    primaryBtn = '<button type="button" class="btn btn-primary btn-sm" id="actBtn">Confirm handoff</button>';
+                }
             } else {
-                hint = "Deal completed! The listing is now marked Sold and verified reviews are unlocked for both students.";
+                hint = "Both parties confirmed! The listing is now marked Sold and verified reviews are unlocked.";
                 primaryBtn = '<button type="button" class="btn btn-secondary btn-sm" id="resetItem">Reset item demo</button>';
             }
 
@@ -274,15 +286,24 @@
 
             var act = document.getElementById("actBtn");
             if (act) act.addEventListener("click", function () {
-                if (it.stage === "Active") { it.stage = "Requested"; role = "seller"; }
-                else if (it.stage === "Requested") it.stage = "Agreed";
-                else if (it.stage === "Agreed") it.stage = "Completed";
+                if (it.stage === "Active") {
+                    it.stage = "Requested";
+                } else if (it.stage === "Requested") {
+                    it.stage = "Agreed";
+                } else if (it.stage === "Agreed") {
+                    if (role === "buyer") it.buyerOk = true;
+                    else it.sellerOk = true;
+                    if (it.buyerOk && it.sellerOk) it.stage = "Completed";
+                }
                 render();
             });
             var flip = document.getElementById("flipRole");
             if (flip) flip.addEventListener("click", function () { role = role === "buyer" ? "seller" : "buyer"; render(); });
             var rst = document.getElementById("resetItem");
-            if (rst) rst.addEventListener("click", function () { it.stage = "Active"; role = "buyer"; render(); });
+            if (rst) rst.addEventListener("click", function () {
+                it.stage = "Active"; it.buyerOk = false; it.sellerOk = false;
+                render();
+            });
         }
 
         document.getElementById("role-buyer").addEventListener("click", function () { role = "buyer"; render(); });

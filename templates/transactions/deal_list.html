@@ -69,10 +69,18 @@
 
                 {% if deal.status == 'Agreed' %}
                     <a href="{% url 'messaging:start_conversation' deal.listing.id %}" class="btn btn-secondary btn-sm">Message</a>
-                    <form method="post" action="{% url 'transactions:complete' deal.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary btn-sm">Mark completed</button>
-                    </form>
+                    {% if request.user == deal.buyer and deal.buyer_confirmed %}
+                        <span class="mono" style="font-size: 12px; color: var(--accent-ink);">You confirmed — awaiting seller</span>
+                    {% elif request.user == deal.seller and deal.seller_confirmed %}
+                        <span class="mono" style="font-size: 12px; color: var(--accent-ink);">You confirmed — awaiting buyer</span>
+                    {% else %}
+                        <form method="post" action="{% url 'transactions:complete' deal.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                {% if deal.buyer_confirmed or deal.seller_confirmed %}Confirm &amp; complete{% else %}Confirm handoff{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
                 {% endif %}
 
                 {% if deal.status == 'Completed' %}

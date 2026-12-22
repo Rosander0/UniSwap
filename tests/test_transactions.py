@@ -66,7 +66,7 @@ class TransactionStateMachineTests(TestCase):
         self.assertEqual(deal.status, "Agreed")
         self.assertEqual(self.listing.status, "Reserved")
 
-        # 3. Buyer marks deal completed
+        # 3. Buyer confirms handoff alone — stays Agreed until seller also confirms
         self.client.login(username="buyer_ben", password="Password123!")
         comp_url = reverse("transactions:complete", kwargs={"id": deal.id})
         comp_res = self.client.post(comp_url)
@@ -74,6 +74,21 @@ class TransactionStateMachineTests(TestCase):
 
         deal.refresh_from_db()
         self.listing.refresh_from_db()
+        self.assertTrue(deal.buyer_confirmed)
+        self.assertFalse(deal.seller_confirmed)
+        self.assertEqual(deal.status, "Agreed")
+        self.assertIsNone(deal.completed_at)
+        self.assertEqual(self.listing.status, "Reserved")
+
+        # 4. Seller also confirms handoff — now Completed and listing is Sold
+        self.client.login(username="seller_sam", password="Password123!")
+        comp_res2 = self.client.post(comp_url)
+        self.assertEqual(comp_res2.status_code, 302)
+
+        deal.refresh_from_db()
+        self.listing.refresh_from_db()
+        self.assertTrue(deal.buyer_confirmed)
+        self.assertTrue(deal.seller_confirmed)
         self.assertEqual(deal.status, "Completed")
         self.assertIsNotNone(deal.completed_at)
         self.assertEqual(self.listing.status, "Sold")

@@ -103,22 +103,38 @@ class CompleteDealView(VerifiedRequiredMixin, View):
         if gate:
             return gate
 
-        # State transition: Agreed -> Completed (buyer or seller)
+        # State transition: Agreed -> Completed (requires both buyer and seller to confirm)
         if deal.status != "Agreed":
             return HttpResponseBadRequest(
                 f"Invalid transition: Cannot complete a deal with status '{deal.status}'. Deal must be 'Agreed' first."
             )
 
-        if request.user.id not in (deal.buyer_id, deal.seller_id):
-            return HttpResponseBadRequest("Invalid transition: Only a participant can mark the deal completed.")
+        if request.user.id == deal.buyer_id:
+            deal.buyer_confirmed = True
+            waiting_on = f"seller @{deal.seller.username}"
+        elif request.user.id == deal.seller_id:
+            deal.seller_confirmed = True
+            waiting_on = f"buyer @{deal.buyer.username}"
+        else:
+            return HttpResponseBadRequest("Invalid transition: Only a participant can confirm handoff.")
 
-        deal.status = "Completed"
-        deal.completed_at = timezone.now()
-        deal.save(update_fields=["status", "completed_at"])
+        if deal.buyer_confirmed and deal.seller_confirmed:
+            deal.status = "Completed"
+            deal.completed_at = timezone.now()
+            deal.save(update_fields=["buyer_confirmed", "seller_confirmed", "status", "completed_at"])
 
-        # Completing sets the listing to Sold
-        deal.listing.status = "Sold"
-        deal.listing.save(update_fields=["status"])
+            # Completing sets the listing to Sold
+            deal.listing.status = "Sold"
+            deal.listing.save(update_fields=["status"])
 
-        messages.success(request, f"Deal completed! Listing '{deal.listing.title}' is marked as Sold.")
+            messages.success(
+                request,
+                f"Both parties confirmed! Deal completed and '{deal.listing.title}' is marked as Sold.",
+            )
+        else:
+            deal.save(update_fields=["buyer_confirmed", "seller_confirmed"])
+            messages.info(
+                request,
+                f"Handoff confirmed by you. Waiting for {waiting_on} to confirm before marking Completed.",
+            )
         return redirect("transactions:list")

@@ -26,6 +26,8 @@ class Transaction(models.Model):
         related_name="seller_transactions",
     )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="Requested")
+    buyer_confirmed = models.BooleanField(default=False)
+    seller_confirmed = models.BooleanField(default=False)
     completed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

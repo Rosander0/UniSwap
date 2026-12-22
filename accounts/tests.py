@@ -278,7 +278,9 @@ class GoogleOAuthTests(TestCase):
         self.assertEqual(incomplete_buyer.campus.name, "Northwestern Tech")
         self.assertEqual(incomplete_buyer.get_full_name(), "Jane Doe")
 
-        # Now transaction completes cleanly
+        # Now buyer confirms handoff cleanly (seller already confirmed -> Completed)
+        existing_deal.seller_confirmed = True
+        existing_deal.save(update_fields=["seller_confirmed"])
         comp_ok = self.client.post(reverse("transactions:complete", kwargs={"id": existing_deal.id}))
         self.assertRedirects(comp_ok, reverse("transactions:list"))
         existing_deal.refresh_from_db()
