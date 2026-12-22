@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="1200" height="310" role="img" aria-label="UniSwap — Verified Campus Marketplace">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#13262B" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer Mist Lab Notebook Card -->
+  <rect x="2" y="2" width="1196" height="306" rx="16" fill="#EEF4F2" stroke="#13262B" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1196" height="306" rx="16" fill="url(#grid)"/>
+
+  <!-- Left Teal Brand Mark -->
+  <g transform="translate(56, 56)">
+    <rect width="46" height="46" rx="10" fill="#0F766E"/>
+    <g transform="translate(11, 11)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+    </g>
+    <text x="62" y="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.8" fill="#13262B">UniSwap</text>
+  </g>
+
+  <!-- Tagline -->
+  <text x="56" y="142" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.3" fill="#13262B">
+    Verified peer-to-peer marketplace for university campuses.
+  </text>
+  <text x="56" y="174" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15.5" fill="#364C53">
+    Textbooks, graphing calculators, lab coats, and gear — guarded by profile gates,
+  </text>
+  <text x="56" y="196" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15.5" fill="#364C53">
+    zero-IDOR private chats, and mutual handoff confirmation.
+  </text>
+
+  <!-- Quiet Tech Pills -->
+  <g transform="translate(56, 228)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500">
+    <rect x="0" y="0" width="102" height="28" rx="6" fill="#FFFFFF" stroke="#13262B" stroke-opacity="0.16"/>
+    <text x="51" y="18" text-anchor="middle" fill="#13262B">Django 5.1</text>
+
+    <rect x="112" y="0" width="166" height="28" rx="6" fill="#FFFFFF" stroke="#13262B" stroke-opacity="0.16"/>
+    <text x="195" y="18" text-anchor="middle" fill="#0B554F">Supabase Postgres 17</text>
+
+    <rect x="288" y="0" width="132" height="28" rx="6" fill="#FFFFFF" stroke="#13262B" stroke-opacity="0.16"/>
+    <text x="354" y="18" text-anchor="middle" fill="#13262B">Google OAuth 2.0</text>
+
+    <rect x="430" y="0" width="136" height="28" rx="6" fill="#E5F4F1" stroke="#0F766E" stroke-opacity="0.28"/>
+    <text x="498" y="18" text-anchor="middle" fill="#0B554F">44 Passing Tests</text>
+  </g>
+
+  <!-- Right Panel: Lab Notebook Deal State Machine Card -->
+  <g transform="translate(744, 42)">
+    <rect width="400" height="226" rx="12" fill="#FFFFFF" stroke="#13262B" stroke-opacity="0.16" stroke-width="1.2"/>
+    <rect width="400" height="38" rx="12" fill="#F6FAF8"/>
+    <rect y="26" width="400" height="12" fill="#F6FAF8"/>
+    <line x1="0" y1="38" x2="400" y2="38" stroke="#13262B" stroke-opacity="0.10"/>
+
+    <text x="18" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#5B7077">
+      DL-409 / State University
+    </text>
+
+    <!-- Signature Coral Stamp -->
+    <g transform="translate(314, 11) rotate(-2)">
+      <rect width="68" height="20" rx="4" fill="#FFF0EC" stroke="#FF6B4A" stroke-width="1.4"/>
+      <text x="34" y="14" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#A32A10">Agreed</text>
+    </g>
+
+    <!-- Sample Listing Title & Price -->
+    <text x="18" y="68" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600" fill="#13262B">
+      Introduction to Algorithms (CLRS) 4th Ed.
+    </text>
+    <text x="18" y="90" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="600" fill="#0B554F">
+      $65.00
+    </text>
+    <text x="102" y="89" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5B7077">
+      Textbooks, New — @alice_senior
+    </text>
+
+    <!-- 3-Step Mutual Confirmation Tracker -->
+    <line x1="56" y1="130" x2="200" y2="130" stroke="#0F766E" stroke-width="2.5"/>
+    <line x1="200" y1="130" x2="344" y2="130" stroke="#13262B" stroke-opacity="0.18" stroke-width="2.5"/>
+
+    <circle cx="56" cy="130" r="7" fill="#0F766E"/>
+    <text x="56" y="152" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#13262B">Requested</text>
+
+    <circle cx="200" cy="130" r="7" fill="#FF6B4A"/>
+    <text x="200" y="152" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#13262B">Agreed</text>
+
+    <circle cx="344" cy="130" r="7" fill="#FFFFFF" stroke="#13262B" stroke-opacity="0.28" stroke-width="2"/>
+    <text x="344" y="152" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#5B7077">Completed</text>
+
+    <!-- Mutual Confirmation Footer Note -->
+    <rect x="18" y="172" width="364" height="36" rx="6" fill="#F6FAF8" stroke="#13262B" stroke-opacity="0.10"/>
+    <text x="30" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#364C53">
+      Buyer + Seller confirm handoff -> Marked Sold
+    </text>
+  </g>
+</svg>

@@ -1,161 +1,206 @@
-# UniSwap 🎓
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="UniSwap — Verified Campus Marketplace" width="100%" />
+</p>
 
-> Campus-only peer-to-peer marketplace where university students buy, sell, and exchange used textbooks, graphing calculators, lab coats, and electronics.
+<p align="center">
+  <a href="https://uniswap-iog8.onrender.com/">
+    <img src="https://img.shields.io/badge/Live_App-Render-0F766E?style=for-the-badge&logo=render&logoColor=white" alt="Live App on Render" />
+  </a>
+  <a href="https://github.com/Rosander0/UniSwap/actions/workflows/tests.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/Rosander0/UniSwap/tests.yml?style=for-the-badge&label=CI%20Tests&color=0F766E" alt="CI Tests" />
+  </a>
+  <a href="https://rosander0.github.io/UniSwap/">
+    <img src="https://img.shields.io/badge/Docs_Showcase-GitHub_Pages-13262B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Pages Showcase" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-5B7077?style=for-the-badge" alt="MIT License" />
+  </a>
+</p>
 
----
-
-## 🌐 GitHub Pages Showcase
-
-The static documentation and technical showcase site is hosted on GitHub Pages:
-**`https://rosander0.github.io/UniSwap/`**
-
-### Screenshots
-
-![Signup](docs/assets/01_signup.png)
-![New listing](docs/assets/02_new_listing.png)
-![Browse listings](docs/assets/03_browse_listings.png)
-![Messaging (buyer)](docs/assets/04_messaging_buyer.png)
-![Messaging (seller)](docs/assets/05_messaging_seller.png)
-![Deal requested](docs/assets/06_deal_requested.png)
-![Deal agreed](docs/assets/07_deal_agreed.png)
-![Review submitted](docs/assets/08_review_submitted.png)
-![Seller profile rating](docs/assets/09_seller_profile_rating.png)
-
----
-
-## 🚀 Features & Architecture
-
-- **Campus Institutional Verification Gate:** Users must register with an email domain matching an active `Campus` entry (e.g. `@state.edu`). Verification links are signed using Django's cryptographic `TimestampSigner`.
-- **Zero-IDOR Access Control:** Every view handling conversations, transactions, or reviews filters by active participant (`buyer` or `seller`) before running `get_object_or_404`, returning 404 to any non-participant.
-- **Enforced State Machine:** Transaction workflow: `Requested &rarr; Agreed (seller only) &rarr; Completed (buyer or seller)`. Completing a transaction automatically updates listing status to `Sold`.
-- **Soft Delete for Listings:** Deleting a listing marks its status as `Removed` instead of dropping the row, preserving audit trails.
-- **Tamper-Proof Reputation:** Only parties of a completed transaction can review each other. Seller ratings are computed live with Django's `Avg` aggregate.
+<p align="center">
+  <strong>Try it live — no login needed to test the deal flow:</strong><br/>
+  Open <a href="https://uniswap-iog8.onrender.com/"><strong>uniswap-iog8.onrender.com</strong></a> and click through the interactive Buyer/Seller workbench right on the home screen.<br/>
+  <sub><em>Hosted on Render's free tier — first request after 15 min idle takes ~30s to wake up.</em></sub>
+</p>
 
 ---
 
-## 🛠️ Tech Stack
+## Why UniSwap?
 
-- **Backend:** Python 3.12+, Django 5.x
-- **Database:** SQLite (default for development), PostgreSQL via `DATABASE_URL` (production)
-- **Image Uploads:** Pillow (`ImageField`)
-- **Frontend:** Server-rendered Django templates, Vanilla CSS (zero build tools required)
-- **Testing:** Django's native test runner (`manage.py test`)
+General classifieds and group chats break down on college campuses: anonymous accounts ghost meetups, listings vanish without accountability, and anyone can claim an item is sold before money changes hands.
+
+**UniSwap** solves campus trading with **server-enforced trust** wrapped in a fast, zero-build-step **Lab Notebook** interface:
+
+- **Campus-scoped marketplace** — listings stay organized by college, category, condition, and price.
+- **Anti-fraud profile gate** — Google sign-ups can browse immediately, but the server blocks requesting, agreeing to, or completing deals until real name, college, department, and class year are saved.
+- **Mutual handoff confirmation** — sellers reserve items via `Requested -> Agreed`, and **both** buyer and seller must confirm the in-person handoff before the deal becomes `Completed` and the listing marks `Sold`.
+- **Zero-IDOR privacy** — every chat, deal, and review endpoint filters strictly by active participant before `get_object_or_404`, returning `404` to outsiders.
+- **Tamper-proof reputation** — one review per completed transaction, aggregated live with Django's `Avg`.
 
 ---
 
-## 💻 Local Setup & Development
+## Visual Tour
 
-### 1. Prerequisites
-- Python 3.12+ (or compatible Python 3 runtime)
-- Git
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Interactive Home Workbench</strong><br/>
+      <sub>Live Buyer/Seller deal sandbox on <code>/</code> — try the state machine before signing up.</sub>
+      <br/><br/>
+      <img src="docs/assets/ui_home.png" alt="UniSwap Home Screen with Interactive Workbench" />
+    </td>
+    <td width="50%">
+      <strong>Browse Index &amp; Live Preview Drawer</strong><br/>
+      <sub>Table-style catalog with <code>/</code> keyboard search, category chips, and instant right-hand inspection.</sub>
+      <br/><br/>
+      <img src="docs/assets/ui_browse.png" alt="Browse Campus Listings with Preview Drawer" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Two-Pane Private Messages</strong><br/>
+      <sub>Participant-only conversations scoped to each listing for safe campus meetup planning.</sub>
+      <br/><br/>
+      <img src="docs/assets/ui_messages.png" alt="Two-Pane Campus Messages" />
+    </td>
+    <td width="50%">
+      <strong>Mutual-Confirmation Deal Tracker</strong><br/>
+      <sub>Horizontal 3-step tracker with the signature coral <code>Agreed</code> / <code>Sold</code> stamp.</sub>
+      <br/><br/>
+      <img src="docs/assets/ui_deals.png" alt="My Deals 3-Step Tracker" />
+    </td>
+  </tr>
+</table>
 
-### 2. Clone Repository & Setup Virtual Environment
+<details>
+<summary><strong>More screens:</strong> Google OAuth Login &amp; Campus Profile Gate</summary>
+<br/>
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Google OAuth 2.0 + Username Login</strong><br/>
+      <img src="docs/assets/ui_login.png" alt="Campus Login with Continue with Google" />
+    </td>
+    <td width="50%">
+      <strong>Profile Completion Gate</strong><br/>
+      <img src="docs/assets/ui_profile_gate.png" alt="Complete Campus Profile" />
+    </td>
+  </tr>
+</table>
+</details>
+
+---
+
+## Trust & Transaction State Machine
+
+Every transition below is enforced in Django views (not just hidden in templates):
+
+```mermaid
+flowchart LR
+    A["Sign in<br/>Google OAuth / Email"] --> B{"Profile complete?<br/>Name, college, dept, year"}
+    B -- "No" --> C["Browse only<br/>Deals blocked -> /complete-profile/"]
+    C --> B
+    B -- "Yes" --> D["Buyer clicks<br/>Request deal"]
+    D --> E["Requested"]
+    E -- "Seller only:<br/>Agree to deal" --> F["Agreed<br/>Listing -> Reserved"]
+    F -- "Buyer confirms<br/>+ Seller confirms" --> G["Completed<br/>Listing -> Sold"]
+    G --> H["Verified Review<br/>1 per deal -> Live Avg"]
+```
+
+---
+
+## Engineering Choices (Zero-Bloat Stack)
+
+| Layer | Implementation | Why |
+|---|---|---|
+| **Web Framework** | Django 5.1.4 + Server-Rendered Templates | Zero JS bundler, fast HTML responses, native CSRF & ORM safety |
+| **Google OAuth 2.0** | Stdlib `urllib.request` + `secrets.compare_digest` ([`accounts/views.py`](accounts/views.py)) | Zero third-party auth SDKs or extra migrations; validates CSRF `state`, `next` host, and Google `email_verified` |
+| **Database** | Supabase PostgreSQL 17 (IPv4 Session Pooler) / SQLite locally | Non-expiring Postgres with `conn_health_checks=True`; all 18 `public` tables locked with **Row Level Security (RLS)** so Supabase's public Data API has zero access |
+| **Photo Uploads** | Custom stdlib [`SupabaseStorage`](uniswap/storage.py) backend | ~80 lines using Python stdlib instead of 80 MB `boto3`; uploads to public `listing-images` bucket (5 MB & image MIME limits) with automatic local disk fallback |
+| **Static Assets** | WhiteNoise `CompressedStaticFilesStorage` | Serves compressed CSS directly from Gunicorn on Render's free tier |
+| **UI System** | Lab Notebook (`IBM Plex Sans` + `IBM Plex Mono`, vanilla CSS) | High-contrast daylight palette (`#EEF4F2`, `#0F766E`, `#FF6B4A`), graph-paper empty-photo placeholders, inline Lucide SVGs |
+
+---
+
+## Project Layout
+
+```text
+UniSwap/
+├── accounts/          # Custom User, Campus resolution, Google OAuth 2.0, Profile Gate
+├── listings/          # Campus-scoped listings, filters, soft-delete, seed_data command
+├── messaging/         # Zero-IDOR two-pane buyer/seller conversations
+├── transactions/      # Requested -> Agreed -> Mutual Confirmation -> Completed/Sold
+├── reviews/           # Post-completion verified reviews + live Avg rating
+├── uniswap/
+│   ├── settings.py    # Env-driven config (Render, Supabase Postgres & Storage, OAuth)
+│   ├── storage.py     # Zero-dependency Supabase Storage backend
+│   └── urls.py        # Home workbench (/), /how-it-works/, /privacy/, app routes
+├── templates/         # Lab Notebook Django templates
+├── static/css/        # Single token-driven stylesheet (style.css)
+├── tests/             # Cross-app security, IDOR, ownership, state-machine, review tests
+├── render.yaml        # Render Blueprint (Python 3.12 + Gunicorn + WhiteNoise)
+└── .github/workflows/ # CI running all 44 tests on every push & PR
+```
+
+---
+
+## Local Development
+
 ```bash
 git clone https://github.com/Rosander0/UniSwap.git
 cd UniSwap
 
-# Create virtual environment
 python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 
-# Activate virtual environment
-# On macOS/Linux:
-source .venv/bin/activate
-# On Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# On Windows (CMD):
-.venv\Scripts\activate.bat
-```
-
-### 3. Install Dependencies
-```bash
 pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables
-Copy `.env.example` to `.env`:
-```bash
 cp .env.example .env
-```
-Default `.env` configuration:
-```env
-DJANGO_SECRET_KEY=local-dev-secret-key-replace-in-production
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver
-DATABASE_URL=sqlite:///db.sqlite3
-```
-
-### 5. Run Migrations
-```bash
 python manage.py migrate
-```
-
-### 6. Seed Sample Data
-Populate categories (Textbooks, Calculators, Lab Coats, Electronics, Other), a sample campus (`State University`, `@state.edu`), demo users, and listings:
-```bash
 python manage.py seed_data
-```
-
-### 7. Run Development Server
-```bash
 python manage.py runserver
 ```
-Visit `http://127.0.0.1:8000/` in your browser.
 
-#### Demo Credentials Created by `seed_data`:
-- **Verified Seller:** `alice_senior` / `StudentPass123!` (`alice@state.edu`)
-- **Verified Buyer:** `bob_sophomore` / `StudentPass123!` (`bob@state.edu`)
+Open **`http://127.0.0.1:8000/`**. Demo accounts created by `seed_data`:
+- **Seller:** `alice_senior` / `StudentPass123!` (`alice@state.edu`)
+- **Buyer:** `bob_sophomore` / `StudentPass123!` (`bob@state.edu`)
 
-*(Verification emails in development are printed directly to the console via Django's console email backend).*
+<details>
+<summary><strong>Environment Variables Reference</strong> (Local &amp; Production)</summary>
+
+| Variable | Required in Prod | Purpose |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Yes | Cryptographic signing key |
+| `DJANGO_DEBUG` | Yes (`False`) | Disables debug mode and enables secure proxy cookies |
+| `SUPABASE_DATABASE_URL` | Yes (or `DATABASE_URL`) | PostgreSQL connection URI (IPv4 Session Pooler on Supabase) |
+| `GOOGLE_OAUTH_CLIENT_ID` | Optional | Enables **Continue with Google** (`/accounts/google/callback/`) |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | Optional | Google OAuth 2.0 Web Client secret |
+| `SUPABASE_URL` | Optional | `https://<ref>.supabase.co` for persistent photo storage |
+| `SUPABASE_SECRET_KEY` | Optional | Supabase Secret API key (`sb_secret_...` or `service_role`) |
+| `SUPABASE_STORAGE_BUCKET` | Optional | Public bucket name (defaults to `listing-images`) |
+| `ALLOW_ANY_EMAIL_DOMAIN` | Optional (`True`) | Set `False` to restrict sign-ups to pre-registered `Campus` domains |
+
+</details>
 
 ---
 
-## 🧪 Running the Test Suite
+## Automated Test Suite
 
-Run all 33 unit and cross-app integration tests:
 ```bash
 python manage.py test
 ```
 
-### What the Tests Verify:
-1. **Verification Gate:** Unverified users are blocked and redirected to `/accounts/verify-notice/`.
-2. **Ownership:** Non-owners cannot edit or delete listings (HTTP 403), and deletion sets status to `Removed`.
-3. **IDOR Immunity:** Non-participants receive HTTP 404 on conversation, deal, and review routes.
-4. **Transaction State Machine:** Invalid state jumps and unauthorized role transitions raise HTTP 400.
-5. **Review Gate & Rating Aggregation:** Reviews rejected before completion, duplicate reviews blocked, and `Avg` rating calculates accurately.
-6. **Campus Domain Signup:** Registration rejects any non-institutional email domain.
+All **44 tests** run automatically on every push via [GitHub Actions](.github/workflows/tests.yml), covering:
+- **Verification & Profile Gates** — unverified users blocked from protected routes; incomplete profiles blocked from `request_deal`, `agree`, and `complete`.
+- **Google OAuth 2.0** — state CSRF validation, new user creation + profile redirect, existing user linking, and domain restriction enforcement.
+- **Zero-IDOR & Ownership** — outsiders get `404` on chats/deals/reviews; non-owners get `403` on listing edit/delete; deletion soft-marks `Removed`.
+- **Mutual Handoff State Machine** — seller-only `Agreed` transition; neither party can unilaterally complete; both confirming marks `Completed` & `Sold`.
+- **Verified Reviews & Storage** — blocks pre-completion and duplicate reviews; verifies `Avg` aggregation and `SupabaseStorage` REST upload/delete.
 
 ---
 
-## 🚢 Deployment Guide (Python Host / Production)
+## Documentation & License
 
-To deploy UniSwap on a Python host (such as Render, Railway, Fly.io, or Heroku):
-
-1. **Environment Variables:** Set the following variables in your hosting provider's dashboard:
-   - `DJANGO_SECRET_KEY`: Long, cryptographically secure random string.
-   - `DJANGO_DEBUG`: `False`
-   - `DJANGO_ALLOWED_HOSTS`: Your production domain (e.g., `uniswap.onrender.com`).
-   - `DATABASE_URL`: Managed PostgreSQL connection string (`postgres://...`).
-   - `DJANGO_EMAIL_BACKEND`: SMTP backend configuration (SendGrid, Mailgun, AWS SES, or SMTP).
-
-2. **Collect Static Files:**
-   ```bash
-   python manage.py collectstatic --noinput
-   ```
-
-3. **Run Migrations on Deploy:**
-   ```bash
-   python manage.py migrate
-   ```
-
-4. **WSGI Server:** Launch with `gunicorn` or `uvicorn`:
-   ```bash
-   gunicorn uniswap.wsgi:application --bind 0.0.0.0:$PORT
-   ```
-
-5. **Media Storage:** In production, configure object storage (e.g. AWS S3 or Cloudinary) for persistent student upload images.
-
----
-
-## 📄 License
-MIT License. Built for university campus marketplaces.
-
+- **Live Production App:** https://uniswap-iog8.onrender.com/
+- **Technical Showcase (GitHub Pages):** https://rosander0.github.io/UniSwap/
+- **License:** [MIT](LICENSE)
