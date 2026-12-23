@@ -3,321 +3,231 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniSwap - System Architecture &amp; Technical Specifications</title>
+    <title>UniSwap — System Architecture &amp; Access Matrix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
     <header class="docs-header">
         <div class="docs-nav-wrap">
-            <div class="docs-brand">
-                <span>🎓 UniSwap</span>
-                <span class="docs-badge">Course Showcase</span>
-            </div>
-            <nav class="docs-nav">
-                <a href="./index.html">Overview</a>
-                <a href="./report.html">Course Report</a>
-                <a href="./architecture.html" class="active">Architecture &amp; URLs</a>
+            <a href="./index.html" class="docs-brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+                <span class="brand-name">UniSwap</span>
+                <span class="brand-sub hide-sm">/ architecture</span>
+            </a>
+            <nav class="docs-nav" aria-label="Documentation navigation">
+                <a href="./index.html" class="nav-link">Overview</a>
+                <a href="./architecture.html" class="nav-link active">Architecture</a>
+                <a href="https://github.com/Rosander0/UniSwap" class="nav-link hide-sm">GitHub</a>
+                <a href="https://uniswap-iog8.onrender.com/" class="btn btn-primary">Open live app</a>
             </nav>
         </div>
     </header>
 
     <main class="docs-content">
-        <!-- Apps Architecture -->
+        <!-- Application Modules -->
         <section class="section">
-            <h2>1. Application Modules &amp; Responsibilities</h2>
+            <div class="section-head">
+                <h1 class="section-title">1. Application modules &amp; infrastructure</h1>
+                <span class="section-meta">Django 5.1.4 + Supabase Postgres 17 + Supabase Storage</span>
+            </div>
             <div class="grid-3">
-                <div class="feature-box">
-                    <h4><code>accounts</code></h4>
-                    <p><strong>Models:</strong> Campus, User (AbstractUser)<br>
-                    <strong>Purpose:</strong> Authentication, institutional email validation, token generation, user profiles, and <code>VerifiedRequiredMixin</code>.</p>
+                <div class="feature-card">
+                    <div class="feature-num">accounts</div>
+                    <h3>Identity &amp; campus gate</h3>
+                    <p>Models: <code>Campus</code>, <code>User</code> (<code>is_email_verified</code>, <code>is_profile_complete</code>). Handles Google OAuth 2.0, campus resolution, profile completion, and public seller profiles.</p>
                 </div>
-                <div class="feature-box">
-                    <h4><code>listings</code></h4>
-                    <p><strong>Models:</strong> Category, Listing, ListingImage<br>
-                    <strong>Purpose:</strong> Marketplace catalog, condition categorization, multi-image upload formsets, search and price filtering.</p>
+                <div class="feature-card">
+                    <div class="feature-num">listings</div>
+                    <h3>Catalog &amp; photo uploads</h3>
+                    <p>Models: <code>Category</code>, <code>Listing</code>, <code>ListingImage</code>. Campus-scoped filtering, multi-image formsets backed by <code>SupabaseStorage</code>, and soft-delete (<code>Removed</code>).</p>
                 </div>
-                <div class="feature-box">
-                    <h4><code>messaging</code></h4>
-                    <p><strong>Models:</strong> Conversation, Message<br>
-                    <strong>Purpose:</strong> Peer-to-peer campus communication, unique buyer-listing chats, and anti-self-messaging safeguards.</p>
+                <div class="feature-card">
+                    <div class="feature-num">messaging</div>
+                    <h3>Two-pane private chat</h3>
+                    <p>Models: <code>Conversation</code>, <code>Message</code>. Unique buyer-per-listing threads, anti-self-messaging guard, and strict participant filtering.</p>
                 </div>
-                <div class="feature-box">
-                    <h4><code>transactions</code></h4>
-                    <p><strong>Models:</strong> Transaction<br>
-                    <strong>Purpose:</strong> Enforces the deal state machine (Requested &rarr; Agreed &rarr; Completed), inventory status syncing, and hand-off verification.</p>
+                <div class="feature-card">
+                    <div class="feature-num">transactions</div>
+                    <h3>Mutual-confirmation deals</h3>
+                    <p>Model: <code>Transaction</code> (<code>buyer_confirmed</code>, <code>seller_confirmed</code>). Enforces profile completion, seller-only agreement, and two-party handoff confirmation.</p>
                 </div>
-                <div class="feature-box">
-                    <h4><code>reviews</code></h4>
-                    <p><strong>Models:</strong> Review<br>
-                    <strong>Purpose:</strong> Verified 1-to-5 star ratings, check constraints preventing self-review, and live non-denormalized rating calculation.</p>
+                <div class="feature-card">
+                    <div class="feature-num">reviews</div>
+                    <h3>Verified reputation</h3>
+                    <p>Model: <code>Review</code>. One-to-one with completed deals, anti-self-review checks, and live SQL <code>Avg</code> aggregation on seller profiles.</p>
                 </div>
+                <div class="feature-card">
+                    <div class="feature-num">uniswap/storage.py</div>
+                    <h3>Zero-dependency storage</h3>
+                    <p>Uploads images directly to Supabase Storage REST API (<code>listing-images</code> bucket, 5 MB &amp; MIME limits) using Python stdlib, with local disk fallback.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transaction State Machine -->
+        <section class="section">
+            <div class="section-head">
+                <h2 class="section-title">2. Trust &amp; transaction state machine</h2>
+                <span class="section-meta">Profile-gated and mutually confirmed</span>
+            </div>
+            <div class="diagram-container">
+                <img src="./assets/state_machine.svg" alt="UniSwap Trust and Mutual-Confirmation Transaction State Machine">
             </div>
         </section>
 
         <!-- Entity-Relationship Diagram -->
         <section class="section">
-            <h2>2. Relational Entity-Relationship (ER) Diagram</h2>
-            <p style="color: var(--text-muted); margin-bottom: 1rem;">
-                The relational schema enforces referral integrity, indexing on <code>(campus, status, category)</code>, and unique constraints.
-            </p>
+            <div class="section-head">
+                <h2 class="section-title">3. Relational schema (PostgreSQL 17)</h2>
+                <span class="section-meta">All 18 public tables protected by Row Level Security</span>
+            </div>
             <div class="diagram-container">
-                <img src="./assets/er_diagram.svg" alt="UniSwap Entity-Relationship Diagram" style="width: 100%; max-width: 900px; height: auto;">
+                <img src="./assets/er_diagram.svg" alt="UniSwap Entity-Relationship Diagram">
             </div>
         </section>
 
-        <!-- Transaction State Machine Flow -->
+        <!-- Complete URL Routing Table -->
         <section class="section">
-            <h2>3. Transaction Lifecycle State Machine</h2>
-            <p style="color: var(--text-muted); margin-bottom: 1rem;">
-                Transitions are deterministic and validated at both model and controller levels.
-            </p>
-            <div class="diagram-container">
-                <img src="./assets/state_machine.svg" alt="UniSwap Transaction State Machine" style="width: 100%; max-width: 800px; height: auto;">
+            <div class="section-head">
+                <h2 class="section-title">4. URL routing table</h2>
+                <span class="section-meta">23 routes across public, auth, and participant-scoped views</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>URL pattern</th>
+                            <th>Handler</th>
+                            <th>Methods</th>
+                            <th>Access requirement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>/</code></td><td><code>home_view</code></td><td>GET</td><td>Public (verified users redirect to <code>/listings/</code>)</td></tr>
+                        <tr><td><code>/how-it-works/</code></td><td><code>home.html</code></td><td>GET</td><td>Public (interactive Buyer/Seller demo)</td></tr>
+                        <tr><td><code>/privacy/</code></td><td><code>privacy.html</code></td><td>GET</td><td>Public</td></tr>
+                        <tr><td><code>/accounts/signup/</code></td><td><code>SignUpView</code></td><td>GET, POST</td><td>Public</td></tr>
+                        <tr><td><code>/accounts/login/</code></td><td><code>LoginView</code></td><td>GET, POST</td><td>Public</td></tr>
+                        <tr><td><code>/accounts/logout/</code></td><td><code>LogoutView</code></td><td>POST</td><td>Authenticated</td></tr>
+                        <tr><td><code>/accounts/google/login/</code></td><td><code>GoogleLoginView</code></td><td>GET</td><td>Public (initiates OAuth 2.0 + CSRF state)</td></tr>
+                        <tr><td><code>/accounts/google/callback/</code></td><td><code>GoogleCallbackView</code></td><td>GET</td><td>Public (verifies state, links/creates user)</td></tr>
+                        <tr><td><code>/accounts/complete-profile/</code></td><td><code>CompleteProfileView</code></td><td>GET, POST</td><td>Verified student (required before transacting)</td></tr>
+                        <tr><td><code>/accounts/verify/&lt;token&gt;/</code></td><td><code>VerifyEmailView</code></td><td>GET</td><td>Signed <code>TimestampSigner</code> token</td></tr>
+                        <tr><td><code>/listings/</code></td><td><code>ListingListView</code></td><td>GET</td><td>Verified student (campus-scoped)</td></tr>
+                        <tr><td><code>/listings/new/</code></td><td><code>ListingCreateView</code></td><td>GET, POST</td><td>Verified student</td></tr>
+                        <tr><td><code>/listings/&lt;id&gt;/</code></td><td><code>ListingDetailView</code></td><td>GET</td><td>Verified student</td></tr>
+                        <tr><td><code>/listings/&lt;id&gt;/edit/</code></td><td><code>ListingUpdateView</code></td><td>GET, POST</td><td>Listing owner only (403 otherwise)</td></tr>
+                        <tr><td><code>/listings/&lt;id&gt;/delete/</code></td><td><code>ListingDeleteView</code></td><td>GET, POST</td><td>Listing owner only (soft-deletes to <code>Removed</code>)</td></tr>
+                        <tr><td><code>/messages/</code></td><td><code>InboxView</code></td><td>GET</td><td>Verified student</td></tr>
+                        <tr><td><code>/messages/start/&lt;listing_id&gt;/</code></td><td><code>StartConversationView</code></td><td>GET</td><td>Verified non-owner student</td></tr>
+                        <tr><td><code>/messages/&lt;conv_id&gt;/</code></td><td><code>ConversationDetailView</code></td><td>GET, POST</td><td>Conversation participant only (404 IDOR gate)</td></tr>
+                        <tr><td><code>/deals/</code></td><td><code>TransactionListView</code></td><td>GET</td><td>Verified student</td></tr>
+                        <tr><td><code>/deals/request/&lt;listing_id&gt;/</code></td><td><code>RequestDealView</code></td><td>POST</td><td>Complete profile + non-owner buyer</td></tr>
+                        <tr><td><code>/deals/&lt;id&gt;/agree/</code></td><td><code>AgreeDealView</code></td><td>POST</td><td>Complete profile + deal seller (404 IDOR gate)</td></tr>
+                        <tr><td><code>/deals/&lt;id&gt;/complete/</code></td><td><code>CompleteDealView</code></td><td>POST</td><td>Complete profile + both buyer &amp; seller confirm</td></tr>
+                        <tr><td><code>/reviews/deal/&lt;id&gt;/</code></td><td><code>CreateReviewView</code></td><td>GET, POST</td><td>Completed deal participant (1 review per deal)</td></tr>
+                        <tr><td><code>/users/&lt;id&gt;/</code></td><td><code>ProfileDetailView</code></td><td>GET</td><td>Verified student</td></tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 
-        <!-- URL Routing Table -->
+        <!-- Access Control Matrix -->
         <section class="section">
-            <h2>4. Complete URL Routing Table</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>URL Pattern</th>
-                        <th>View Handler</th>
-                        <th>HTTP Methods</th>
-                        <th>Required Access Level</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>/accounts/signup/</code></td>
-                        <td>SignUpView</td>
-                        <td>GET, POST</td>
-                        <td>Public / Anonymous</td>
-                    </tr>
-                    <tr>
-                        <td><code>/accounts/verify/&lt;token&gt;/</code></td>
-                        <td>VerifyEmailView</td>
-                        <td>GET</td>
-                        <td>Public (Signed Token Required)</td>
-                    </tr>
-                    <tr>
-                        <td><code>/accounts/login/</code></td>
-                        <td>LoginView</td>
-                        <td>GET, POST</td>
-                        <td>Public / Anonymous</td>
-                    </tr>
-                    <tr>
-                        <td><code>/accounts/logout/</code></td>
-                        <td>LogoutView</td>
-                        <td>POST</td>
-                        <td>Authenticated</td>
-                    </tr>
-                    <tr>
-                        <td><code>/accounts/verify-notice/</code></td>
-                        <td>VerifyNoticeView</td>
-                        <td>GET</td>
-                        <td>Authenticated</td>
-                    </tr>
-                    <tr>
-                        <td><code>/listings/</code></td>
-                        <td>ListingListView</td>
-                        <td>GET</td>
-                        <td>Verified Student</td>
-                    </tr>
-                    <tr>
-                        <td><code>/listings/new/</code></td>
-                        <td>ListingCreateView</td>
-                        <td>GET, POST</td>
-                        <td>Verified Student</td>
-                    </tr>
-                    <tr>
-                        <td><code>/listings/&lt;id&gt;/</code></td>
-                        <td>ListingDetailView</td>
-                        <td>GET</td>
-                        <td>Verified Student</td>
-                    </tr>
-                    <tr>
-                        <td><code>/listings/&lt;id&gt;/edit/</code></td>
-                        <td>ListingUpdateView</td>
-                        <td>GET, POST</td>
-                        <td>Verified Listing Owner</td>
-                    </tr>
-                    <tr>
-                        <td><code>/listings/&lt;id&gt;/delete/</code></td>
-                        <td>ListingDeleteView</td>
-                        <td>GET, POST</td>
-                        <td>Verified Listing Owner</td>
-                    </tr>
-                    <tr>
-                        <td><code>/messages/</code></td>
-                        <td>InboxView</td>
-                        <td>GET</td>
-                        <td>Verified Student</td>
-                    </tr>
-                    <tr>
-                        <td><code>/messages/start/&lt;listing_id&gt;/</code></td>
-                        <td>StartConversationView</td>
-                        <td>GET</td>
-                        <td>Verified Non-Owner Student</td>
-                    </tr>
-                    <tr>
-                        <td><code>/messages/&lt;conv_id&gt;/</code></td>
-                        <td>ConversationDetailView</td>
-                        <td>GET, POST</td>
-                        <td>Verified Conversation Participant</td>
-                    </tr>
-                    <tr>
-                        <td><code>/deals/</code></td>
-                        <td>TransactionListView</td>
-                        <td>GET</td>
-                        <td>Verified Student</td>
-                    </tr>
-                    <tr>
-                        <td><code>/deals/request/&lt;listing_id&gt;/</code></td>
-                        <td>RequestDealView</td>
-                        <td>POST</td>
-                        <td>Verified Buyer (Non-Owner)</td>
-                    </tr>
-                    <tr>
-                        <td><code>/deals/&lt;id&gt;/agree/</code></td>
-                        <td>AgreeDealView</td>
-                        <td>POST</td>
-                        <td>Verified Seller</td>
-                    </tr>
-                    <tr>
-                        <td><code>/deals/&lt;id&gt;/complete/</code></td>
-                        <td>CompleteDealView</td>
-                        <td>POST</td>
-                        <td>Verified Buyer or Seller</td>
-                    </tr>
-                    <tr>
-                        <td><code>/reviews/deal/&lt;id&gt;/</code></td>
-                        <td>CreateReviewView</td>
-                        <td>GET, POST</td>
-                        <td>Verified Completed Deal Party</td>
-                    </tr>
-                    <tr>
-                        <td><code>/users/&lt;id&gt;/</code></td>
-                        <td>ProfileDetailView</td>
-                        <td>GET</td>
-                        <td>Verified Student</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Security & Permission Matrix -->
-        <section class="section">
-            <h2>5. Access Control &amp; Permission Matrix</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Resource Action</th>
-                        <th>Anonymous User</th>
-                        <th>Unverified Student</th>
-                        <th>Verified Student</th>
-                        <th>Listing Owner</th>
-                        <th>Deal Participant</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Sign up / Log in</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>Browse &amp; Search Listings</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>View Listing Detail</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>Create New Listing</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>Edit / Delete Listing</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>❌ 403 Forbidden</td>
-                        <td>✅ Allowed</td>
-                        <td>❌ 403 Forbidden</td>
-                    </tr>
-                    <tr>
-                        <td>Message Listing Seller</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>✅ Allowed</td>
-                        <td>❌ Blocked (Self)</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>View Chat Thread</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>❌ 404 IDOR Gate</td>
-                        <td>Participant Only</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>Agree to Deal</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>❌ 404 IDOR Gate</td>
-                        <td>✅ Allowed (Seller)</td>
-                        <td>❌ 400 Bad Request</td>
-                    </tr>
-                    <tr>
-                        <td>Complete Deal</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>❌ 404 IDOR Gate</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                    <tr>
-                        <td>Submit Post-Deal Review</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>❌ 404 IDOR Gate</td>
-                        <td>✅ If Deal Completed</td>
-                        <td>✅ If Deal Completed</td>
-                    </tr>
-                    <tr>
-                        <td>Inspect Student Profile</td>
-                        <td>❌ Redirect Login</td>
-                        <td>❌ Redirect Verify</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                        <td>✅ Allowed</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="section-head">
+                <h2 class="section-title">5. Access control &amp; security matrix</h2>
+                <span class="section-meta">Verified by 44 automated tests in CI</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Anonymous</th>
+                            <th>Incomplete profile</th>
+                            <th>Verified student</th>
+                            <th>Listing owner</th>
+                            <th>Deal participant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Home workbench &amp; privacy</td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Browse &amp; search listings</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Edit / remove listing</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-coral">403 Forbidden</span></td>
+                            <td><span class="pill pill-coral">403 Forbidden</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-coral">403 Forbidden</span></td>
+                        </tr>
+                        <tr>
+                            <td>View chat thread</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-coral">404 IDOR</span></td>
+                            <td><span class="pill pill-coral">404 IDOR</span></td>
+                            <td><span class="pill">Participant only</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Request deal</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-coral">Profile gate</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                            <td><span class="pill pill-coral">400 Self-buy</span></td>
+                            <td><span class="pill pill-teal">Allowed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Agree to deal</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-coral">Profile gate</span></td>
+                            <td><span class="pill pill-coral">404 IDOR</span></td>
+                            <td><span class="pill pill-teal">Seller only</span></td>
+                            <td><span class="pill pill-coral">400 Buyer</span></td>
+                        </tr>
+                        <tr>
+                            <td>Confirm handoff / complete</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-coral">Profile gate</span></td>
+                            <td><span class="pill pill-coral">404 IDOR</span></td>
+                            <td><span class="pill pill-teal">Mutual confirm</span></td>
+                            <td><span class="pill pill-teal">Mutual confirm</span></td>
+                        </tr>
+                        <tr>
+                            <td>Leave transaction review</td>
+                            <td><span class="pill">Redirect login</span></td>
+                            <td><span class="pill pill-coral">404 IDOR</span></td>
+                            <td><span class="pill pill-coral">404 IDOR</span></td>
+                            <td><span class="pill">After Sold</span></td>
+                            <td><span class="pill pill-teal">After Sold</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </main>
 
     <footer class="docs-footer">
-        <p>&copy; UniSwap Project Showcase &bull; GitHub Pages Static Documentation Site &bull; Built with Django 5.x &amp; Vanilla CSS</p>
+        &copy; UniSwap &mdash; <a href="https://uniswap-iog8.onrender.com/">Live App</a> &middot; <a href="./index.html">Overview</a> &middot; <a href="https://github.com/Rosander0/UniSwap">GitHub</a> &middot; MIT License
     </footer>
 </body>
 </html>
-

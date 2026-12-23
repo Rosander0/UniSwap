@@ -3,108 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniSwap - Campus Marketplace Showcase</title>
+    <title>UniSwap — Campus Marketplace Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
     <header class="docs-header">
         <div class="docs-nav-wrap">
-            <div class="docs-brand">
-                <span>🎓 UniSwap</span>
-                <span class="docs-badge">Course Showcase</span>
-            </div>
-            <nav class="docs-nav">
-                <a href="./index.html" class="active">Overview</a>
-                <a href="./report.html">Course Report</a>
-                <a href="./architecture.html">Architecture &amp; URLs</a>
+            <a href="./index.html" class="docs-brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+                <span class="brand-name">UniSwap</span>
+                <span class="brand-sub hide-sm">/ docs</span>
+            </a>
+            <nav class="docs-nav" aria-label="Documentation navigation">
+                <a href="./index.html" class="nav-link active">Overview</a>
+                <a href="./architecture.html" class="nav-link">Architecture</a>
+                <a href="https://github.com/Rosander0/UniSwap" class="nav-link hide-sm">GitHub</a>
+                <a href="https://uniswap-iog8.onrender.com/" class="btn btn-primary">Open live app</a>
             </nav>
         </div>
     </header>
 
     <main class="docs-content">
         <section class="hero">
-            <h1>UniSwap Campus Marketplace</h1>
-            <p>
-                A secure, campus-exclusive peer-to-peer exchange platform for college students to trade used textbooks, graphing calculators, lab coats, and electronics with institutional email verification.
-            </p>
-            <div class="hero-btns">
-                <a href="./report.html" class="btn btn-primary">Read Course Report</a>
-                <a href="./architecture.html" class="btn btn-outline">Architecture &amp; Permissions</a>
+            <div>
+                <h1>Verified peer-to-peer marketplace for university campuses</h1>
+                <p>
+                    UniSwap lets students buy, sell, and exchange textbooks, graphing calculators, lab coats, and electronics safely on campus — backed by Google OAuth 2.0, an anti-fraud profile gate, zero-IDOR private chat, and mutual handoff confirmation.
+                </p>
+                <div class="hero-btns">
+                    <a href="https://uniswap-iog8.onrender.com/" class="btn btn-primary">Try live app</a>
+                    <a href="./architecture.html" class="btn btn-secondary">Architecture &amp; security</a>
+                    <a href="https://github.com/Rosander0/UniSwap" class="btn btn-secondary">Source on GitHub</a>
+                </div>
+            </div>
+
+            <div class="hero-meta-box" aria-label="Production stack summary">
+                <div class="meta-row"><span class="meta-key">Production</span><span class="meta-val">Render + Gunicorn + WhiteNoise</span></div>
+                <div class="meta-row"><span class="meta-key">Database</span><span class="meta-val">Supabase Postgres 17 (RLS locked)</span></div>
+                <div class="meta-row"><span class="meta-key">Photo Storage</span><span class="meta-val">Supabase Storage (stdlib backend)</span></div>
+                <div class="meta-row"><span class="meta-key">Authentication</span><span class="meta-val">Google OAuth 2.0 + Email</span></div>
+                <div class="meta-row"><span class="meta-key">Test Suite</span><span class="meta-val">44 tests (GitHub Actions CI)</span></div>
             </div>
         </section>
 
+        <!-- Product Interface Gallery -->
         <section class="section">
-            <h2>Core Features &amp; Design Highlights</h2>
+            <div class="section-head">
+                <h2 class="section-title">Lab Notebook interface</h2>
+                <span class="section-meta">Live production UI — zero JS build tools</span>
+            </div>
+            <div class="grid-2">
+                <article class="shot-card">
+                    <div class="shot-head">
+                        <span class="shot-title">Interactive home workbench</span>
+                        <span class="shot-route">/</span>
+                    </div>
+                    <img src="./assets/ui_home.png" alt="UniSwap Home screen with interactive Buyer and Seller deal sandbox">
+                    <div class="shot-caption">Visitors can test the full Buyer/Seller deal state machine right on the home screen before creating an account.</div>
+                </article>
+
+                <article class="shot-card">
+                    <div class="shot-head">
+                        <span class="shot-title">Campus catalog &amp; preview drawer</span>
+                        <span class="shot-route">/listings/</span>
+                    </div>
+                    <img src="./assets/ui_browse.png" alt="UniSwap Browse table with live right-hand preview drawer">
+                    <div class="shot-caption">Table-style campus index with <code>/</code> keyboard search, category chips, price filters, and instant item preview.</div>
+                </article>
+
+                <article class="shot-card">
+                    <div class="shot-head">
+                        <span class="shot-title">Two-pane private messages</span>
+                        <span class="shot-route">/messages/</span>
+                    </div>
+                    <img src="./assets/ui_messages.png" alt="UniSwap two-pane buyer and seller chat interface">
+                    <div class="shot-caption">Participant-only threads scoped per listing so students coordinate campus pickup without sharing personal phone numbers.</div>
+                </article>
+
+                <article class="shot-card">
+                    <div class="shot-head">
+                        <span class="shot-title">Mutual-confirmation deal tracker</span>
+                        <span class="shot-route">/deals/</span>
+                    </div>
+                    <img src="./assets/ui_deals.png" alt="UniSwap three-step deal progress tracker with coral Agreed stamp">
+                    <div class="shot-caption">Horizontal 3-step tracker with the signature coral <code>Agreed</code> / <code>Sold</code> stamp; both parties must confirm handoff.</div>
+                </article>
+
+                <article class="shot-card">
+                    <div class="shot-head">
+                        <span class="shot-title">Google OAuth 2.0 &amp; username login</span>
+                        <span class="shot-route">/accounts/login/</span>
+                    </div>
+                    <img src="./assets/ui_login.png" alt="UniSwap login screen with Continue with Google button">
+                    <div class="shot-caption">Zero-dependency stdlib OAuth 2.0 flow with cryptographic CSRF state validation and verified-email checks.</div>
+                </article>
+
+                <article class="shot-card">
+                    <div class="shot-head">
+                        <span class="shot-title">Anti-fraud profile completion gate</span>
+                        <span class="shot-route">/accounts/complete-profile/</span>
+                    </div>
+                    <img src="./assets/ui_profile_gate.png" alt="UniSwap campus profile completion form">
+                    <div class="shot-caption">First-time Google users add their real name, university, department, and class year before transactions unlock.</div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Engineering Highlights -->
+        <section class="section">
+            <div class="section-head">
+                <h2 class="section-title">Core design &amp; security guarantees</h2>
+                <span class="section-meta">Enforced on the server across all 5 Django apps</span>
+            </div>
             <div class="grid-3">
-                <div class="feature-box">
-                    <h4>🔒 Campus Domain Gate</h4>
-                    <p>Signup is strictly restricted to valid institutional domains stored in the dynamic <code>Campus</code> model. Cryptographically signed email tokens gate browsing, listings, and chats.</p>
+                <div class="feature-card">
+                    <div class="feature-num">01 / Auth</div>
+                    <h3>Zero-dependency Google OAuth</h3>
+                    <p>Implemented with Python stdlib <code>urllib.request</code> and <code>secrets.compare_digest</code> — no heavy auth packages or extra migrations.</p>
                 </div>
-                <div class="feature-box">
-                    <h4>📚 Multi-Category Listings</h4>
-                    <p>Browse and search items with multi-criteria filters: condition, category, price range, and full-text keyword search, coupled with multi-image formset uploads.</p>
+                <div class="feature-card">
+                    <div class="feature-num">02 / Trust</div>
+                    <h3>Profile-gated transactions</h3>
+                    <p>Incomplete accounts can browse freely, but the server blocks deal requests, agreements, and completions until campus details are saved.</p>
                 </div>
-                <div class="feature-box">
-                    <h4>💬 Peer-to-Peer Messaging</h4>
-                    <p>Direct campus coordination system with built-in anti-self-messaging rules and comprehensive participant IDOR protection preventing snooping.</p>
+                <div class="feature-card">
+                    <div class="feature-num">03 / Workflow</div>
+                    <h3>Mutual handoff confirmation</h3>
+                    <p>Only sellers can reserve via <code>Agreed</code>, and both buyer and seller must confirm the handoff before the item marks <code>Sold</code>.</p>
                 </div>
-                <div class="feature-box">
-                    <h4>🤝 Enforced Deal Lifecycle</h4>
-                    <p>A deterministic transaction state machine: <code>Requested &rarr; Agreed &rarr; Completed</code>. Only the seller can agree, and completion automatically marks items as Sold.</p>
+                <div class="feature-card">
+                    <div class="feature-num">04 / Privacy</div>
+                    <h3>Zero-IDOR isolation</h3>
+                    <p>Every conversation, deal, and review view filters by active participant prior to <code>get_object_or_404</code>, returning HTTP 404 to outsiders.</p>
                 </div>
-                <div class="feature-box">
-                    <h4>⭐ Verified Seller Reviews</h4>
-                    <p>Only parties of a Completed transaction can leave a review. Seller ratings are computed live using database <code>Avg</code> aggregates to guarantee mathematical integrity without denormalization.</p>
+                <div class="feature-card">
+                    <div class="feature-num">05 / Storage</div>
+                    <h3>Stdlib Supabase Storage</h3>
+                    <p>Custom 80-line Django storage backend uploads listing photos to Supabase Storage with 5 MB and image MIME limits, falling back to local disk in dev.</p>
                 </div>
-                <div class="feature-box">
-                    <h4>🛡️ Zero-IDOR Architecture</h4>
-                    <p>Every view fetching conversations, transactions, or reviews filters by the active participant before running <code>get_object_or_404</code>, completely eliminating IDOR vulnerabilities.</p>
+                <div class="feature-card">
+                    <div class="feature-num">06 / Database</div>
+                    <h3>Supabase Postgres + RLS</h3>
+                    <p>Connected over Supabase's IPv4 Session Pooler with Row Level Security enabled on all 18 <code>public</code> tables so the public Data API has zero access.</p>
                 </div>
             </div>
         </section>
 
+        <!-- Quick Local Setup -->
         <section class="section">
-            <h2>Quick Local Setup</h2>
-            <pre><code># 1. Clone the repository
-git clone https://github.com/&lt;username&gt;/&lt;repo-name&gt;.git
-cd uniswap
+            <div class="section-head">
+                <h2 class="section-title">Run locally</h2>
+                <span class="section-meta">Python 3.12+ and SQLite out of the box</span>
+            </div>
+            <pre><code>git clone https://github.com/Rosander0/UniSwap.git
+cd UniSwap
 
-# 2. Create and activate a virtual environment
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 
-# 3. Install pinned dependencies
 pip install -r requirements.txt
-
-# 4. Configure local environment variables
 cp .env.example .env
-
-# 5. Apply database migrations
 python manage.py migrate
-
-# 6. Seed categories, campus, and sample listings
 python manage.py seed_data
-
-# 7. Run the test suite
-python manage.py test
-
-# 8. Start the development server
+python manage.py test            # Runs all 44 tests
 python manage.py runserver</code></pre>
-        </section>
-
-        <section class="section">
-            <h2>Project Documentation</h2>
-            <p style="margin-bottom: 1rem;">Explore the technical specifications and detailed course report:</p>
-            <ul>
-                <li style="margin-bottom: 0.5rem;"><a href="./report.html"><strong>Project Technical Report:</strong></a> Full architectural decisions, security boundaries, state machine derivations, and evaluation metrics.</li>
-                <li><a href="./architecture.html"><strong>Architecture &amp; URL Matrix:</strong></a> Entity-Relationship diagram, transaction state machine flow, complete route table, and access control matrix.</li>
-            </ul>
         </section>
     </main>
 
     <footer class="docs-footer">
-        <p>&copy; UniSwap Project Showcase &bull; GitHub Pages Static Documentation Site &bull; Built with Django 5.x &amp; Vanilla CSS</p>
+        &copy; UniSwap &mdash; <a href="https://uniswap-iog8.onrender.com/">Live App</a> &middot; <a href="./architecture.html">Architecture</a> &middot; <a href="https://github.com/Rosander0/UniSwap">GitHub</a> &middot; MIT License
     </footer>
 </body>
 </html>
-

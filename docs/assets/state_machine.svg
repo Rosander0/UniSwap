@@ -1,59 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="100%" height="100%">
-  <style>
-    .state { fill: #ffffff; stroke: #1e3a8a; stroke-width: 2.5; rx: 24; }
-    .state-terminal { fill: #f0fdf4; stroke: #15803d; stroke-width: 2.5; rx: 24; }
-    .title-text { fill: #1e3a8a; font-family: system-ui, sans-serif; font-size: 15px; font-weight: bold; }
-    .sub-text { fill: #64748b; font-family: system-ui, sans-serif; font-size: 11px; }
-    .arrow { stroke: #0284c7; stroke-width: 2.5; fill: none; }
-    .label { fill: #0369a1; font-family: system-ui, sans-serif; font-size: 11px; font-weight: 600; text-anchor: middle; }
-  </style>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 260" width="980" height="260" role="img" aria-label="UniSwap Transaction State Machine">
   <defs>
-    <marker id="blue-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-      <path d="M 0 0 L 8 4 L 0 8 z" fill="#0284c7" />
+    <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#13262B" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <marker id="teal-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#0F766E"/>
     </marker>
-    <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-      <path d="M 0 0 L 8 4 L 0 8 z" fill="#15803d" />
+    <marker id="coral-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#FF6B4A"/>
     </marker>
   </defs>
 
-  <!-- State 1: Requested -->
-  <g transform="translate(40, 90)">
-    <rect class="state" width="160" height="70" />
-    <text x="80" y="32" text-anchor="middle" class="title-text">Requested</text>
-    <text x="80" y="50" text-anchor="middle" class="sub-text">Buyer creates deal</text>
+  <rect width="980" height="260" rx="12" fill="#EEF4F2"/>
+  <rect width="980" height="260" rx="12" fill="url(#g)"/>
+
+  <!-- Node 1: Profile Gate -->
+  <g transform="translate(26, 94)">
+    <rect width="150" height="72" rx="10" fill="#FFFFFF" stroke="#13262B" stroke-opacity="0.22" stroke-width="1.5"/>
+    <text x="75" y="31" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#13262B">Profile Gate</text>
+    <text x="75" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5B7077">is_profile_complete</text>
   </g>
 
-  <!-- Arrow 1 -> 2 -->
-  <path d="M 200 125 L 300 125" class="arrow" marker-end="url(#blue-arrow)" />
-  <text x="250" y="112" class="label">Seller Agrees</text>
-  <text x="250" y="145" class="sub-text" text-anchor="middle">(POST /agree/)</text>
+  <line x1="176" y1="130" x2="236" y2="130" stroke="#0F766E" stroke-width="2" marker-end="url(#teal-arrow)"/>
+  <text x="206" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0B554F">Request</text>
 
-  <!-- State 2: Agreed -->
-  <g transform="translate(310, 90)">
-    <rect class="state" width="160" height="70" />
-    <text x="80" y="32" text-anchor="middle" class="title-text">Agreed</text>
-    <text x="80" y="50" text-anchor="middle" class="sub-text">Listing Reserved</text>
+  <!-- Node 2: Requested -->
+  <g transform="translate(242, 94)">
+    <rect width="150" height="72" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+    <text x="75" y="31" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#13262B">Requested</text>
+    <text x="75" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5B7077">Buyer initiates</text>
   </g>
 
-  <!-- Arrow 2 -> 3 -->
-  <path d="M 470 125 L 570 125" class="arrow" marker-end="url(#blue-arrow)" />
-  <text x="520" y="112" class="label">Buyer or Seller</text>
-  <text x="520" y="145" class="sub-text" text-anchor="middle">(POST /complete/)</text>
+  <line x1="392" y1="130" x2="472" y2="130" stroke="#FF6B4A" stroke-width="2" marker-end="url(#coral-arrow)"/>
+  <text x="432" y="116" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#A32A10">Seller only</text>
+  <text x="432" y="148" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#5B7077">POST /agree/</text>
 
-  <!-- State 3: Completed -->
-  <g transform="translate(580, 90)">
-    <rect class="state-terminal" width="160" height="70" />
-    <text x="80" y="32" text-anchor="middle" class="title-text" fill="#15803d">Completed</text>
-    <text x="80" y="50" text-anchor="middle" class="sub-text">Listing Marked Sold</text>
+  <!-- Node 3: Agreed -->
+  <g transform="translate(478, 94)">
+    <rect width="166" height="72" rx="10" fill="#FFF0EC" stroke="#FF6B4A" stroke-width="2"/>
+    <text x="83" y="31" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#A32A10">Agreed</text>
+    <text x="83" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#A32A10">Listing -> Reserved</text>
   </g>
 
-  <!-- Review Gate Step -->
-  <path d="M 660 90 L 660 50 L 780 50" stroke="#15803d" stroke-width="2" fill="none" marker-end="url(#green-arrow)" />
-  <g transform="translate(740, 25)">
-    <rect fill="#fefce8" stroke="#ca8a04" stroke-width="1.5" rx="8" width="120" height="50" />
-    <text x="60" y="24" text-anchor="middle" font-family="system-ui" font-size="12px" font-weight="bold" fill="#854d0e">Review Gate</text>
-    <text x="60" y="40" text-anchor="middle" font-family="system-ui" font-size="10px" fill="#a16207">1 review / party</text>
+  <line x1="644" y1="130" x2="764" y2="130" stroke="#0F766E" stroke-width="2" marker-end="url(#teal-arrow)"/>
+  <text x="704" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0B554F">Buyer + Seller</text>
+  <text x="704" y="148" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#5B7077">both confirm handoff</text>
+
+  <!-- Node 4: Completed -->
+  <g transform="translate(770, 94)">
+    <rect width="184" height="72" rx="10" fill="#E5F4F1" stroke="#0F766E" stroke-width="2"/>
+    <text x="92" y="31" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#0B554F">Completed / Sold</text>
+    <text x="92" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#0B554F">Review unlocked (1x)</text>
   </g>
+
+  <!-- Caption -->
+  <text x="490" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#364C53">
+    Neither party can unilaterally mark a deal Sold — both buyer_confirmed and seller_confirmed must be true
+  </text>
+  <text x="490" y="226" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#5B7077">
+    Non-participants receive HTTP 404 (Zero-IDOR)  |  Invalid state jumps return HTTP 400
+  </text>
 </svg>
-
