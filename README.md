@@ -3,24 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://uniswap-iog8.onrender.com/">
-    <img src="https://img.shields.io/badge/Live_App-Render-0F766E?style=for-the-badge&logo=render&logoColor=white" alt="Live App on Render" />
-  </a>
-  <a href="https://github.com/Rosander0/UniSwap/actions/workflows/tests.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/Rosander0/UniSwap/tests.yml?style=for-the-badge&label=CI%20Tests&color=0F766E" alt="CI Tests" />
-  </a>
-  <a href="https://rosander0.github.io/UniSwap/">
-    <img src="https://img.shields.io/badge/Docs_Showcase-GitHub_Pages-13262B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Pages Showcase" />
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-5B7077?style=for-the-badge" alt="MIT License" />
-  </a>
+  <a href="https://uniswap-iog8.onrender.com/"><img src="https://img.shields.io/badge/Live_App-Render-0F766E?style=for-the-badge&logo=render&logoColor=white" alt="Live App on Render" /></a> <a href="https://github.com/Rosander0/UniSwap/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Rosander0/UniSwap/tests.yml?style=for-the-badge&label=CI%20Tests&color=0F766E" alt="CI Tests" /></a> <a href="https://rosander0.github.io/UniSwap/"><img src="https://img.shields.io/badge/Docs_Showcase-GitHub_Pages-13262B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Pages Showcase" /></a> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5B7077?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p align="center">
   <strong>Try it live — no login needed to test the deal flow:</strong><br/>
-  Open <a href="https://uniswap-iog8.onrender.com/"><strong>uniswap-iog8.onrender.com</strong></a> and click through the interactive Buyer/Seller workbench right on the home screen.<br/>
-  <sub><em>Hosted on Render's free tier — first request after 15 min idle takes ~30s to wake up.</em></sub>
+  Open <a href="https://uniswap-iog8.onrender.com/"><strong>uniswap-iog8.onrender.com</strong></a> and click through the interactive Buyer/Seller workbench right on the home screen.
 </p>
 
 ---
