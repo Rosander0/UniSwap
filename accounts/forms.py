@@ -3,7 +3,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from .models import Campus
+from .models import Campus, PERSONAL_EMAIL_DOMAINS
 
 User = get_user_model()
 
@@ -100,6 +100,14 @@ class CompleteProfileForm(forms.ModelForm):
         widgets = {
             "username": forms.TextInput(attrs={"placeholder": "Choose a username"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["campus"].queryset = Campus.objects.exclude(
+            email_domain__in=PERSONAL_EMAIL_DOMAINS
+        )
+        if self.instance and self.instance.campus and self.instance.campus.email_domain.lower() in PERSONAL_EMAIL_DOMAINS:
+            self.initial["campus"] = None
 
     def clean(self):
         cleaned = super().clean()

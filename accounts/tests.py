@@ -309,3 +309,36 @@ class GoogleOAuthTests(TestCase):
         priv_res = self.client.get(reverse("privacy"))
         self.assertEqual(priv_res.status_code, 200)
         self.assertTemplateUsed(priv_res, "privacy.html")
+
+    @patch("accounts.views._fetch_google_userinfo")
+    def test_campus_dropdown_hides_synthetic_domains_and_personal_email_campuses(self, mock_userinfo):
+        from accounts.forms import CompleteProfileForm
+
+        gmail_campus = Campus.objects.create(name="Gmail Campus", email_domain="gmail.com")
+        real_college = Campus.objects.create(
+            name="Dwarkadas J Sanghvi College of Engineering",
+            email_domain="dwarkadas-j-sanghvi.campus.local",
+        )
+        self.assertEqual(str(real_college), "Dwarkadas J Sanghvi College of Engineering")
+        self.assertNotIn("campus.local", str(real_college))
+
+        # Personal Gmail Google signup does not pre-assign Gmail Campus and excludes it from dropdown
+        mock_userinfo.return_value = {
+            "email": "student.personal@gmail.com",
+            "email_verified": True,
+            "given_name": "Vraj",
+            "family_name": "P",
+        }
+        session = self.client.session
+        session["google_oauth_state"] = "valid-state"
+        session.save()
+        res = self.client.get(
+            reverse("accounts:google_callback"),
+            {"code": "auth-code", "state": "valid-state"},
+        )
+        self.assertRedirects(res, reverse("accounts:complete_profile"))
+        user = User.objects.get(college_email="student.personal@gmail.com")
+        form = CompleteProfileForm(instance=user)
+        qs = list(form.fields["campus"].queryset)
+        self.assertIn(real_college, qs)
+        self.assertNotIn(gmail_campus, qs)

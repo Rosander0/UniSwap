@@ -19,7 +19,7 @@ from django.views.generic import CreateView, DetailView, TemplateView
 
 from .forms import CompleteProfileForm, SignUpForm
 from .mixins import VerifiedRequiredMixin
-from .models import Campus
+from .models import Campus, PERSONAL_EMAIL_DOMAINS
 from .tokens import generate_verification_token, verify_token
 
 User = get_user_model()
@@ -218,9 +218,9 @@ class GoogleCallbackView(View):
             messages.error(request, "Your Google account must have a verified email address.")
             return redirect("accounts:login")
 
-        campus = Campus.resolve_for_email(email)
-        if not campus:
-            domain = email.split("@")[-1]
+        domain = email.split("@")[-1]
+        campus = Campus.resolve_for_email(email, allow_personal_unset=True)
+        if not campus and not (getattr(settings, "ALLOW_ANY_EMAIL_DOMAIN", True) and domain in PERSONAL_EMAIL_DOMAINS):
             messages.error(request, f"The email domain '@{domain}' is not registered with any supported campus.")
             return redirect("accounts:login")
 
@@ -230,7 +230,7 @@ class GoogleCallbackView(View):
             if not user.is_email_verified:
                 user.is_email_verified = True
                 updates.append("is_email_verified")
-            if not user.campus_id:
+            if not user.campus_id and campus:
                 user.campus = campus
                 updates.append("campus")
             if updates:
