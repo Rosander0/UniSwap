@@ -86,14 +86,16 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'uniswap.wsgi.application'
 
-# Database configuration: Supabase Postgres (SUPABASE_DATABASE_URL), DATABASE_URL, or SQLite default
+# Database configuration: DATABASE_URL (Neon / Postgres), SUPABASE_DATABASE_URL fallback, or SQLite locally
 default_db_url = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
-db_url = (os.getenv('SUPABASE_DATABASE_URL') or os.getenv('DATABASE_URL') or default_db_url).strip()
+db_url = (os.getenv('DATABASE_URL') or os.getenv('SUPABASE_DATABASE_URL') or default_db_url).strip()
+is_pooled_pg = '-pooler.' in db_url
 DATABASES = {
     'default': dj_database_url.parse(
         db_url,
-        conn_max_age=600,
+        conn_max_age=0 if is_pooled_pg else 600,
         conn_health_checks=True,
+        disable_server_side_cursors=is_pooled_pg,
     )
 }
 

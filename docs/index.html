@@ -44,8 +44,8 @@
 
             <div class="hero-meta-box" aria-label="Production stack summary">
                 <div class="meta-row"><span class="meta-key">Production</span><span class="meta-val">Render + Gunicorn + WhiteNoise</span></div>
-                <div class="meta-row"><span class="meta-key">Database</span><span class="meta-val">Supabase Postgres 17 (RLS locked)</span></div>
-                <div class="meta-row"><span class="meta-key">Photo Storage</span><span class="meta-val">Supabase Storage (stdlib backend)</span></div>
+                <div class="meta-row"><span class="meta-key">Database</span><span class="meta-val">Neon Serverless Postgres</span></div>
+                <div class="meta-row"><span class="meta-key">Photo Storage</span><span class="meta-val">Pillow + optional remote backend</span></div>
                 <div class="meta-row"><span class="meta-key">Authentication</span><span class="meta-val">Google OAuth 2.0 + Email</span></div>
                 <div class="meta-row"><span class="meta-key">Test Suite</span><span class="meta-val">44 tests (GitHub Actions CI)</span></div>
             </div>
@@ -148,8 +148,8 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-num">06 / Database</div>
-                    <h3>Supabase Postgres + RLS</h3>
-                    <p>Connected over Supabase's IPv4 Session Pooler with Row Level Security enabled on all 18 <code>public</code> tables so the public Data API has zero access.</p>
+                    <h3>Neon Serverless Postgres</h3>
+                    <p>Auto-scaling PostgreSQL with <code>conn_health_checks=True</code> and PgBouncer-safe pooled settings — scales to zero when idle and wakes on demand.</p>
                 </div>
             </div>
         </section>

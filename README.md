@@ -103,8 +103,8 @@ flowchart LR
 |---|---|---|
 | **Web Framework** | Django 5.1.4 + Server-Rendered Templates | Zero JS bundler, fast HTML responses, native CSRF & ORM safety |
 | **Google OAuth 2.0** | Stdlib `urllib.request` + `secrets.compare_digest` ([`accounts/views.py`](accounts/views.py)) | Zero third-party auth SDKs or extra migrations; validates CSRF `state`, `next` host, and Google `email_verified` |
-| **Database** | Supabase PostgreSQL 17 (IPv4 Session Pooler) / SQLite locally | Non-expiring Postgres with `conn_health_checks=True`; all 18 `public` tables locked with **Row Level Security (RLS)** so Supabase's public Data API has zero access |
-| **Photo Uploads** | Custom stdlib [`SupabaseStorage`](uniswap/storage.py) backend | ~80 lines using Python stdlib instead of 80 MB `boto3`; uploads to public `listing-images` bucket (5 MB & image MIME limits) with automatic local disk fallback |
+| **Database** | Neon Serverless PostgreSQL / SQLite locally | Scales to zero and auto-wakes on demand without 7-day manual pausing; pooled connections configured with `conn_health_checks=True` and `DISABLE_SERVER_SIDE_CURSORS` |
+| **Photo Uploads** | Pillow + optional stdlib [`SupabaseStorage`](uniswap/storage.py) backend | Local disk by default; optional ~80-line stdlib remote storage backend when `SUPABASE_URL` &amp; `SUPABASE_SECRET_KEY` are configured |
 | **Static Assets** | WhiteNoise `CompressedStaticFilesStorage` | Serves compressed CSS directly from Gunicorn on Render's free tier |
 | **UI System** | Lab Notebook (`IBM Plex Sans` + `IBM Plex Mono`, vanilla CSS) | High-contrast daylight palette (`#EEF4F2`, `#0F766E`, `#FF6B4A`), graph-paper empty-photo placeholders, inline Lucide SVGs |
 
@@ -120,7 +120,7 @@ UniSwap/
 ├── transactions/      # Requested -> Agreed -> Mutual Confirmation -> Completed/Sold
 ├── reviews/           # Post-completion verified reviews + live Avg rating
 ├── uniswap/
-│   ├── settings.py    # Env-driven config (Render, Supabase Postgres & Storage, OAuth)
+│   ├── settings.py    # Env-driven config (Render, Neon Postgres, optional Storage, OAuth)
 │   ├── storage.py     # Zero-dependency Supabase Storage backend
 │   └── urls.py        # Home workbench (/), /how-it-works/, /privacy/, app routes
 ├── templates/         # Lab Notebook Django templates
@@ -160,7 +160,7 @@ Open **`http://127.0.0.1:8000/`**. Demo accounts created by `seed_data`:
 |---|---|---|
 | `DJANGO_SECRET_KEY` | Yes | Cryptographic signing key |
 | `DJANGO_DEBUG` | Yes (`False`) | Disables debug mode and enables secure proxy cookies |
-| `SUPABASE_DATABASE_URL` | Yes (or `DATABASE_URL`) | PostgreSQL connection URI (IPv4 Session Pooler on Supabase) |
+| `DATABASE_URL` | Yes | PostgreSQL connection URI (e.g., Neon Serverless Postgres) |
 | `GOOGLE_OAUTH_CLIENT_ID` | Optional | Enables **Continue with Google** (`/accounts/google/callback/`) |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | Optional | Google OAuth 2.0 Web Client secret |
 | `SUPABASE_URL` | Optional | `https://<ref>.supabase.co` for persistent photo storage |
