@@ -1,27 +1,41 @@
-<p align="center">
+<div align="center">
   <img src="docs/assets/banner.svg" alt="UniSwap — Verified Campus Marketplace" width="100%" />
-</p>
 
-<p align="center">
-  <a href="https://uniswap-iog8.onrender.com/"><img src="https://img.shields.io/badge/Live_App-Render-0F766E?style=for-the-badge&logo=render&logoColor=white" alt="Live App on Render" /></a> <a href="https://github.com/Rosander0/UniSwap/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Rosander0/UniSwap/tests.yml?style=for-the-badge&label=CI%20Tests&color=0F766E" alt="CI Tests" /></a> <a href="https://rosander0.github.io/UniSwap/"><img src="https://img.shields.io/badge/Docs_Showcase-GitHub_Pages-13262B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Pages Showcase" /></a> <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3-5B7077?style=for-the-badge" alt="GNU AGPLv3 License" /></a>
-</p>
+  <p><strong>Campus-only peer-to-peer marketplace for students with server-enforced trust.</strong><br/>Verified campus profiles, mutual buyer/seller handoff confirmation, zero-IDOR private messaging, and tamper-proof reviews — built in Django with zero JS bundler.</p>
 
-<p align="center">
-  <strong>Try it live — no login needed to test the deal flow:</strong><br/>
-  Open <a href="https://uniswap-iog8.onrender.com/"><strong>uniswap-iog8.onrender.com</strong></a> and click through the interactive Buyer/Seller workbench right on the home screen.
-</p>
+  <p>
+    <a href="https://uniswap-iog8.onrender.com/"><img src="https://img.shields.io/badge/Live_App-uniswap--iog8.onrender.com-0F766E?style=flat-square&logo=render&logoColor=white" alt="Live App on Render" /></a>
+    <a href="https://github.com/Rosander0/UniSwap/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Rosander0/UniSwap/tests.yml?style=flat-square&label=CI_Tests&color=0F766E" alt="CI Tests" /></a>
+    <a href="https://rosander0.github.io/UniSwap/"><img src="https://img.shields.io/badge/Showcase-GitHub_Pages-13262B?style=flat-square&logo=github&logoColor=white" alt="GitHub Pages Showcase" /></a>
+    <img src="https://img.shields.io/badge/Django-5.1-092E20?style=flat-square&logo=django&logoColor=white" alt="Django 5.1" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-525252?style=flat-square" alt="GNU AGPLv3 License" /></a>
+  </p>
+
+  <p>
+    <a href="https://uniswap-iog8.onrender.com/">Live App</a> ·
+    <a href="#why-uniswap">Why</a> ·
+    <a href="#visual-tour">Visual Tour</a> ·
+    <a href="#trust--transaction-state-machine">State Machine</a> ·
+    <a href="#engineering-choices">Stack</a> ·
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#automated-test-suite">Tests</a>
+  </p>
+</div>
+
+> [!TIP]
+> **Try it live with zero sign-up:** Open [uniswap-iog8.onrender.com](https://uniswap-iog8.onrender.com/) and step through the interactive Buyer/Seller deal workbench right on the home screen.
 
 ---
 
-## Why UniSwap?
+## Why UniSwap
 
-General classifieds and group chats break down on college campuses: anonymous accounts ghost meetups, listings vanish without accountability, and anyone can claim an item is sold before money changes hands.
+General classifieds and campus group chats break down fast: anonymous accounts ghost meetups, listings vanish without accountability, and sellers mark items sold before a handoff happens.
 
-**UniSwap** solves campus trading with **server-enforced trust** wrapped in a fast, zero-build-step **Lab Notebook** interface:
+**UniSwap** replaces informal chat trading with **server-enforced trust** wrapped in a fast, zero-build **Lab Notebook** interface:
 
-- **Campus-scoped marketplace** — listings stay organized by college, category, condition, and price.
+- **Campus-scoped catalog** — listings stay scoped by college, category, condition, and price.
 - **Anti-fraud profile gate** — Google sign-ups can browse immediately, but the server blocks requesting, agreeing to, or completing deals until real name, college, department, and class year are saved.
-- **Mutual handoff confirmation** — sellers reserve items via `Requested -> Agreed`, and **both** buyer and seller must confirm the in-person handoff before the deal becomes `Completed` and the listing marks `Sold`.
+- **Mutual handoff confirmation** — sellers reserve items via `Requested -> Agreed`, and **both** buyer and seller must confirm the in-person handoff before the deal becomes `Completed` and the listing flips to `Sold`.
 - **Zero-IDOR privacy** — every chat, deal, and review endpoint filters strictly by active participant before `get_object_or_404`, returning `404` to outsiders.
 - **Tamper-proof reputation** — one review per completed transaction, aggregated live with Django's `Avg`.
 
@@ -61,7 +75,7 @@ General classifieds and group chats break down on college campuses: anonymous ac
 </table>
 
 <details>
-<summary><strong>More screens:</strong> Google OAuth Login &amp; Campus Profile Gate</summary>
+<summary><strong>More screens:</strong> Google OAuth 2.0 Login &amp; Campus Profile Gate</summary>
 <br/>
 <table>
   <tr>
@@ -81,7 +95,7 @@ General classifieds and group chats break down on college campuses: anonymous ac
 
 ## Trust & Transaction State Machine
 
-Every transition below is enforced in Django views (not just hidden in templates):
+Every transition below is enforced in Django views — never merely hidden in templates:
 
 ```mermaid
 flowchart LR
@@ -97,49 +111,27 @@ flowchart LR
 
 ---
 
-## Engineering Choices (Zero-Bloat Stack)
+## Engineering Choices
 
 | Layer | Implementation | Why |
-|---|---|---|
-| **Web Framework** | Django 5.1.4 + Server-Rendered Templates | Zero JS bundler, fast HTML responses, native CSRF & ORM safety |
+| :--- | :--- | :--- |
+| **Web Framework** | Django 5.1.4 + Server-Rendered Templates | Zero JS bundler, fast HTML responses, native CSRF &amp; ORM safety |
 | **Google OAuth 2.0** | Stdlib `urllib.request` + `secrets.compare_digest` ([`accounts/views.py`](accounts/views.py)) | Zero third-party auth SDKs or extra migrations; validates CSRF `state`, `next` host, and Google `email_verified` |
-| **Database** | Neon Serverless PostgreSQL / SQLite locally | Scales to zero and auto-wakes on demand without 7-day manual pausing; pooled connections configured with `conn_health_checks=True` and `DISABLE_SERVER_SIDE_CURSORS` |
-| **Photo Uploads** | Pillow + optional stdlib [`SupabaseStorage`](uniswap/storage.py) backend | Local disk by default; optional ~80-line stdlib remote storage backend when `SUPABASE_URL` &amp; `SUPABASE_SECRET_KEY` are configured |
-| **Static Assets** | WhiteNoise `CompressedStaticFilesStorage` | Serves compressed CSS directly from Gunicorn on Render's free tier |
-| **UI System** | Lab Notebook (`IBM Plex Sans` + `IBM Plex Mono`, vanilla CSS) | High-contrast daylight palette (`#EEF4F2`, `#0F766E`, `#FF6B4A`), graph-paper empty-photo placeholders, inline Lucide SVGs |
+| **Database** | Neon Serverless PostgreSQL / SQLite locally | Scales to zero and auto-wakes on demand; pooled connections with `conn_health_checks=True` and `DISABLE_SERVER_SIDE_CURSORS` |
+| **Photo Uploads** | Pillow + optional stdlib [`SupabaseStorage`](uniswap/storage.py) | Local disk by default; ~80-line stdlib remote storage backend when `SUPABASE_URL` &amp; `SUPABASE_SECRET_KEY` are set |
+| **Static Assets** | WhiteNoise `CompressedStaticFilesStorage` | Serves compressed CSS directly from Gunicorn on Render |
+| **UI System** | Lab Notebook (`IBM Plex Sans` + `IBM Plex Mono`, vanilla CSS) | High-contrast daylight palette (`#EEF4F2`, `#0F766E`, `#FF6B4A`), graph-paper placeholders, inline Lucide SVGs |
 
 ---
 
-## Project Layout
-
-```text
-UniSwap/
-├── accounts/          # Custom User, Campus resolution, Google OAuth 2.0, Profile Gate
-├── listings/          # Campus-scoped listings, filters, soft-delete, seed_data command
-├── messaging/         # Zero-IDOR two-pane buyer/seller conversations
-├── transactions/      # Requested -> Agreed -> Mutual Confirmation -> Completed/Sold
-├── reviews/           # Post-completion verified reviews + live Avg rating
-├── uniswap/
-│   ├── settings.py    # Env-driven config (Render, Neon Postgres, optional Storage, OAuth)
-│   ├── storage.py     # Zero-dependency Supabase Storage backend
-│   └── urls.py        # Home workbench (/), /how-it-works/, /privacy/, app routes
-├── templates/         # Lab Notebook Django templates
-├── static/css/        # Single token-driven stylesheet (style.css)
-├── tests/             # Cross-app security, IDOR, ownership, state-machine, review tests
-├── render.yaml        # Render Blueprint (Python 3.12 + Gunicorn + WhiteNoise)
-└── .github/workflows/ # CI running all 44 tests on every push & PR
-```
-
----
-
-## Local Development
+## Quick Start
 
 ```bash
 git clone https://github.com/Rosander0/UniSwap.git
 cd UniSwap
 
 python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
+# macOS/Linux:        source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
@@ -149,15 +141,18 @@ python manage.py seed_data
 python manage.py runserver
 ```
 
-Open **`http://127.0.0.1:8000/`**. Demo accounts created by `seed_data`:
-- **Seller:** `alice_senior` / `StudentPass123!` (`alice@state.edu`)
-- **Buyer:** `bob_sophomore` / `StudentPass123!` (`bob@state.edu`)
+Open **`http://127.0.0.1:8000/`**. Seeded demo accounts:
+
+| Role | Username | Password | Email |
+| :--- | :--- | :--- | :--- |
+| **Seller** | `alice_senior` | `StudentPass123!` | `alice@state.edu` |
+| **Buyer** | `bob_sophomore` | `StudentPass123!` | `bob@state.edu` |
 
 <details>
 <summary><strong>Environment Variables Reference</strong> (Local &amp; Production)</summary>
 
 | Variable | Required in Prod | Purpose |
-|---|---|---|
+| :--- | :--- | :--- |
 | `DJANGO_SECRET_KEY` | Yes | Cryptographic signing key |
 | `DJANGO_DEBUG` | Yes (`False`) | Disables debug mode and enables secure proxy cookies |
 | `DATABASE_URL` | Yes | PostgreSQL connection URI (e.g., Neon Serverless Postgres) |
@@ -172,23 +167,39 @@ Open **`http://127.0.0.1:8000/`**. Demo accounts created by `seed_data`:
 
 ---
 
+## Project Layout
+
+| Path | Responsibility |
+| :--- | :--- |
+| `accounts/` | Custom `User`, `Campus` resolution, Google OAuth 2.0, Profile Completion Gate |
+| `listings/` | Campus-scoped listings, filters, soft-delete, `seed_data` management command |
+| `messaging/` | Zero-IDOR two-pane buyer/seller conversations |
+| `transactions/` | `Requested -> Agreed -> Mutual Confirmation -> Completed/Sold` state machine |
+| `reviews/` | Post-completion verified reviews + live `Avg` rating |
+| `uniswap/` | Env-driven `settings.py`, zero-dependency `storage.py` (Supabase), URL routing |
+| `templates/`, `static/css/` | Lab Notebook Django templates and single token-driven `style.css` |
+| `tests/` | Cross-app security, IDOR, ownership, state-machine, and review test suites |
+| `render.yaml`, `.github/workflows/` | Render Blueprint (Python 3.12 + Gunicorn) and GitHub Actions CI |
+
+---
+
 ## Automated Test Suite
 
 ```bash
 python manage.py test
 ```
 
-All **44 tests** run automatically on every push via [GitHub Actions](.github/workflows/tests.yml), covering:
-- **Verification & Profile Gates** — unverified users blocked from protected routes; incomplete profiles blocked from `request_deal`, `agree`, and `complete`.
-- **Google OAuth 2.0** — state CSRF validation, new user creation + profile redirect, existing user linking, and domain restriction enforcement.
-- **Zero-IDOR & Ownership** — outsiders get `404` on chats/deals/reviews; non-owners get `403` on listing edit/delete; deletion soft-marks `Removed`.
-- **Mutual Handoff State Machine** — seller-only `Agreed` transition; neither party can unilaterally complete; both confirming marks `Completed` & `Sold`.
-- **Verified Reviews & Storage** — blocks pre-completion and duplicate reviews; verifies `Avg` aggregation and `SupabaseStorage` REST upload/delete.
+All **44 tests** run automatically on every push via [GitHub Actions](.github/workflows/tests.yml), verifying:
+- **Verification &amp; Profile Gates** — unverified users blocked from protected routes; incomplete profiles blocked from `request_deal`, `agree`, and `complete`.
+- **Google OAuth 2.0** — CSRF `state` validation, new-user profile redirect, existing-user linking, and domain restriction enforcement.
+- **Zero-IDOR &amp; Ownership** — outsiders receive `404` on chats/deals/reviews; non-owners receive `403` on edit/delete; deletion soft-marks `Removed`.
+- **Mutual Handoff State Machine** — seller-only `Agreed` transition; neither party can unilaterally complete; both confirming marks `Completed` &amp; `Sold`.
+- **Verified Reviews &amp; Storage** — blocks pre-completion and duplicate reviews; tests `Avg` aggregation and `SupabaseStorage` upload/delete.
 
 ---
 
-## Documentation & License
+## Links & License
 
-- **Live Production App:** https://uniswap-iog8.onrender.com/
-- **Technical Showcase (GitHub Pages):** https://rosander0.github.io/UniSwap/
+- **Live Production App:** [uniswap-iog8.onrender.com](https://uniswap-iog8.onrender.com/)
+- **Technical Showcase:** [rosander0.github.io/UniSwap](https://rosander0.github.io/UniSwap/)
 - **License:** [GNU AGPLv3](LICENSE)
